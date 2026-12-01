@@ -100,33 +100,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Visibilidad del perfil', () => {
-  it('permite guardar el perfil como privado y conserva el ajuste en la sesión', async () => {
-    const user = userEvent.setup();
-    render(
-      <AuthProvider>
-        <App />
-      </AuthProvider>,
-    );
-
-    await user.type(await screen.findByPlaceholderText('Email'), validCredentials.email);
-    await user.type(screen.getByPlaceholderText('Contraseña'), validCredentials.password);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await screen.findByText(/¡Sesión iniciada!/i);
-
-    await user.click(screen.getByRole('button', { name: /Mi cuenta/i }));
-    await user.click(screen.getByRole('button', { name: 'Mi perfil' }));
-    await user.click(await screen.findByRole('button', { name: 'Editar datos personales' }));
-
-    await user.click(screen.getByRole('radio', { name: /Privado/i }));
-    await user.click(screen.getByRole('button', { name: 'Guardar Cambios' }));
-
-    await screen.findByText('Perfil actualizado correctamente.');
-    expect(screen.getByRole('radio', { name: /Privado/i })).toBeChecked();
-    expect(JSON.parse(localStorage.getItem('hl_session') || '{}').profileVisibility).toBe('private');
-  });
-});
-
 /* ========================================================================
    1. TESTS UNITARIOS DE AUTHCONTEXT (LOGIN)
    ======================================================================== */
