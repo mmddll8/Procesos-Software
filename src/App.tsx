@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useAuth, type UserSession } from './context/AuthContext';
+import { useAuth, type Language, type UnitSystem, type UserSession } from './context/AuthContext';
 import MainMenu from './mainmenu';
 import DeleteAccountDialog from './DeleteAccountDialog';
+import { translate } from './i18n';
 
-type Vista = 'inicio' | 'perfil' | 'salud' | 'recuperar';
+type Vista = 'inicio' | 'perfil' | 'salud' | 'preferencias' | 'recuperar';
 
 // Colores institucionales de la URJC
 const URJC = {
@@ -64,6 +65,7 @@ function PerfilView({
   onCuentaEliminada: () => void;
 }) {
   const { updateProfile } = useAuth();
+  const t = (text: string) => translate(text, session.language ?? 'es');
 
   // HU-16: diálogo de confirmación para eliminar la cuenta
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
@@ -108,7 +110,7 @@ function PerfilView({
 
     // Validación del Criterio de Aceptación 2: Campo vacío o incorrecto
     if (!nombre.trim()) {
-      setErrorMsg('El campo nombre no puede quedar vacío.');
+      setErrorMsg(t('El campo nombre no puede quedar vacío.'));
       return;
     }
 
@@ -121,9 +123,9 @@ function PerfilView({
     });
 
     if (result.success) {
-      setSuccessMsg('Perfil actualizado correctamente.');
+      setSuccessMsg(t('Perfil actualizado correctamente.'));
     } else {
-      setErrorMsg(result.message || 'Error al actualizar el perfil.');
+      setErrorMsg(t(result.message || 'Error al actualizar el perfil.'));
     }
   };
 
@@ -158,7 +160,7 @@ function PerfilView({
           {iniciales || 'U'}
         </div>
         <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>Mi perfil</div>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>{t('Mi perfil')}</div>
           <h2 style={{ margin: '4px 0 0', fontSize: '24px', color: '#fff' }}>{session.nombre}</h2>
         </div>
       </div>
@@ -166,23 +168,23 @@ function PerfilView({
       {/* Datos personales: vista de lectura y formulario solo al pulsar Editar */}
       {!editandoPerfil && (
         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '640px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
-          <h3 style={{ margin: 0, color: URJC.texto }}>📋 Mis datos</h3>
+          <h3 style={{ margin: 0, color: URJC.texto }}>{t('📋 Mis datos')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
             {[
               { etiqueta: 'Nombre completo', valor: session.nombre, icono: '👤' },
               { etiqueta: 'Email', valor: session.email, icono: '✉️' },
-              { etiqueta: 'Alergias o intolerancias', valor: session.hasAllergies ? session.allergies || 'Sí, sin detallar' : 'No', icono: '🥜' },
-              { etiqueta: 'Preferencias dietéticas', valor: session.hasDietaryPreferences ? session.dietaryPreferences || 'Sí, sin detallar' : 'No', icono: '🥗' },
+              { etiqueta: 'Alergias o intolerancias', valor: session.hasAllergies ? session.allergies || t('Sí, sin detallar') : t('No'), icono: '🥜' },
+              { etiqueta: 'Preferencias dietéticas', valor: session.hasDietaryPreferences ? session.dietaryPreferences || t('Sí, sin detallar') : t('No'), icono: '🥗' },
             ].map((dato) => (
               <div key={dato.etiqueta} style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '14px 16px' }}>
                 <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: URJC.textoSuave, fontWeight: 'bold', marginBottom: '6px' }}>
-                  {dato.icono} {dato.etiqueta}
+                  {dato.icono} {t(dato.etiqueta)}
                 </div>
                 <div style={{ fontSize: '16px', color: URJC.texto, wordBreak: 'break-word' }}>{dato.valor}</div>
               </div>
             ))}
           </div>
-          <h3 style={{ margin: '8px 0 0', color: URJC.texto }}>🌟 Mi actividad</h3>
+          <h3 style={{ margin: '8px 0 0', color: URJC.texto }}>{t('🌟 Mi actividad')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
             {[
               { titulo: '🏃 Mis rutinas', items: ACTIVIDADES_EJEMPLO.rutinas },
@@ -190,7 +192,7 @@ function PerfilView({
               { titulo: '👥 Mis comunidades', items: ACTIVIDADES_EJEMPLO.comunidades },
             ].map((grupo) => (
               <div key={grupo.titulo} style={{ border: '1px solid #eee', borderRadius: '12px', padding: '14px 16px' }}>
-                <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>{grupo.titulo}</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>{t(grupo.titulo)}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {grupo.items.map((nombre) => (
                     <span
@@ -210,22 +212,22 @@ function PerfilView({
               onClick={() => setEditandoPerfil(true)}
               style={{ padding: '12px 20px', border: 'none', borderRadius: '8px', background: URJC.rojo, color: '#fff', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
             >
-              Editar datos personales
+              {t('Editar datos personales')}
             </button>
             <button
               type="button"
               onClick={onVolver}
               style={{ padding: '12px 20px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: '#fff', color: URJC.rojo, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
             >
-              Volver al inicio
+              {t('Volver al inicio')}
             </button>
           </div>
 
           {/* HU-16 / SCRUM-94: zona de eliminación de la cuenta */}
           <div style={{ marginTop: '12px', paddingTop: '20px', borderTop: '1px solid #eee', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <h3 style={{ margin: 0, color: URJC.rojo }}>⚠️ Eliminar cuenta</h3>
+            <h3 style={{ margin: 0, color: URJC.rojo }}>{t('⚠️ Eliminar cuenta')}</h3>
             <p style={{ margin: 0, fontSize: '14px', color: URJC.textoSuave }}>
-              Borra tu cuenta y todos tus datos personales de Healthy Life. Esta acción no se puede deshacer.
+              {t('Borra tu cuenta y todos tus datos personales de Healthy Life. Esta acción no se puede deshacer.')}
             </p>
             <div>
               <button
@@ -233,7 +235,7 @@ function PerfilView({
                 onClick={() => setConfirmandoBorrado(true)}
                 style={{ padding: '10px 18px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: URJC.rojoSuave, color: URJC.rojoOscuro, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
               >
-                Eliminar cuenta
+                {t('Eliminar cuenta')}
               </button>
             </div>
           </div>
@@ -243,6 +245,7 @@ function PerfilView({
       {confirmandoBorrado && (
         <DeleteAccountDialog
           colores={URJC}
+          language={session.language ?? 'es'}
           onCancel={() => setConfirmandoBorrado(false)}
           onDeleted={onCuentaEliminada}
         />
@@ -250,7 +253,7 @@ function PerfilView({
 
       {editandoPerfil && (
       <form onSubmit={handleSave} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '640px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
-        <h3 style={{ margin: 0, color: URJC.texto }}>Editar Datos Personales</h3>
+        <h3 style={{ margin: 0, color: URJC.texto }}>{t('Editar Datos Personales')}</h3>
 
         {/* Mensajes de feedback */}
         {errorMsg && (
@@ -266,7 +269,7 @@ function PerfilView({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <label htmlFor="nombre-input" style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.texto }}>
-            Nombre completo:
+            {t('Nombre completo:')}
           </label>
           <input
             id="nombre-input"
@@ -282,7 +285,7 @@ function PerfilView({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '14px', color: URJC.textoSuave }}>Email (identificador no editable):</label>
+          <label style={{ fontSize: '14px', color: URJC.textoSuave }}>{t('Email (identificador no editable):')}</label>
           <input
             type="email"
             value={session.email}
@@ -298,13 +301,13 @@ function PerfilView({
               checked={hasAllergies}
               onChange={(e) => setHasAllergies(e.target.checked)}
             />
-            ¿Tienes alergias o intolerancias?
+            {t('¿Tienes alergias o intolerancias?')}
           </label>
           {hasAllergies && (
             <textarea
               value={allergies}
               onChange={(e) => setAllergies(e.target.value)}
-              placeholder="Indica tus alergias o intolerancias (ej. Frutos secos, Lactosa)"
+              placeholder={t('Indica tus alergias o intolerancias (ej. Frutos secos, Lactosa)')}
               style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', minHeight: '60px', fontFamily: 'inherit' }}
             />
           )}
@@ -317,13 +320,13 @@ function PerfilView({
               checked={hasDietaryPreferences}
               onChange={(e) => setHasDietaryPreferences(e.target.checked)}
             />
-            ¿Tienes preferencias dietéticas?
+            {t('¿Tienes preferencias dietéticas?')}
           </label>
           {hasDietaryPreferences && (
             <textarea
               value={dietaryPreferences}
               onChange={(e) => setDietaryPreferences(e.target.value)}
-              placeholder="Indica tus preferencias dietéticas (ej. Vegetariano, Vegano)"
+              placeholder={t('Indica tus preferencias dietéticas (ej. Vegetariano, Vegano)')}
               style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', minHeight: '60px', fontFamily: 'inherit' }}
             />
           )}
@@ -344,14 +347,14 @@ function PerfilView({
               fontSize: '15px',
             }}
           >
-            Guardar Cambios
+            {t('Guardar Cambios')}
           </button>
           <button
             type="button"
             onClick={() => setEditandoPerfil(false)}
             style={{ padding: '12px 20px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: '#fff', color: URJC.rojo, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
           >
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button
             type="button"
@@ -367,7 +370,7 @@ function PerfilView({
               fontSize: '15px',
             }}
           >
-            Volver al inicio
+            {t('Volver al inicio')}
           </button>
         </div>
       </form>
@@ -378,8 +381,30 @@ function PerfilView({
 
 // HU-10: datos básicos de salud
 // HU-10: datos básicos de salud, con las tarjetas y el botón Editar
-function SaludView({ onVolver }: { onVolver: () => void }) {
+function SaludView({
+  onVolver,
+  language,
+  unitSystem,
+}: {
+  onVolver: () => void;
+  language: Language;
+  unitSystem: UnitSystem;
+}) {
   const salud = DATOS_SALUD_EJEMPLO;
+  const t = (text: string) => translate(text, language);
+
+  const valorSalud = (clave: ClaveSalud): string | number => {
+    if (unitSystem === 'imperial') {
+      if (clave === 'peso') return `${Math.round(salud.peso * 2.20462)} lb`;
+      if (clave === 'altura') {
+        const totalInches = Math.round(salud.altura * 39.3701);
+        return `${Math.floor(totalInches / 12)} ft ${totalInches % 12} in`;
+      }
+      if (clave === 'vasosHoy' || clave === 'objetivoDiario') return `${salud[clave] * 8} fl oz`;
+    }
+
+    return salud[clave];
+  };
 
   return (
     <section style={tarjeta}>
@@ -410,8 +435,8 @@ function SaludView({ onVolver }: { onVolver: () => void }) {
           ♥
         </div>
         <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>Mi salud</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '24px', color:'#fff' }}>Datos básicos de salud</h2>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>{t('Mi salud')}</div>
+          <h2 style={{ margin: '4px 0 0', fontSize: '24px', color:'#fff' }}>{t('Datos básicos de salud')}</h2>
         </div>
       </div>
 
@@ -421,11 +446,11 @@ function SaludView({ onVolver }: { onVolver: () => void }) {
             <div key={campo.clave} style={{ background: URJC.rojoSuave, borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
               <div style={{ fontSize: '30px', marginBottom: '6px' }}>{campo.icono}</div>
               <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: URJC.rojoOscuro, fontWeight: 'bold', marginBottom: '8px' }}>
-                {campo.etiqueta}
+                {t(campo.etiqueta)}
               </div>
               <div style={{ fontSize: '26px', fontWeight: 'bold', color: URJC.texto }}>
-                {salud[campo.clave]}
-                {campo.unidad && <span style={{ fontSize: '14px', color: URJC.textoSuave, marginLeft: '4px' }}>{campo.unidad}</span>}
+                {valorSalud(campo.clave)}
+                {unitSystem === 'metric' && campo.unidad && <span style={{ fontSize: '14px', color: URJC.textoSuave, marginLeft: '4px' }}>{campo.unidad}</span>}
               </div>
             </div>
           ))}
@@ -447,15 +472,76 @@ function SaludView({ onVolver }: { onVolver: () => void }) {
             fontWeight: 'bold',
           }}
         >
-          Volver al inicio
+          {t('Volver al inicio')}
         </button>
       </div>
     </section>
   );
 }
 
+function PreferenciasView({
+  session,
+  onSave,
+}: {
+  session: UserSession;
+  onSave: (language: Language, unitSystem: UnitSystem) => Promise<{ success: boolean; message?: string }>;
+}) {
+  const t = (text: string) => translate(text, session.language ?? 'es');
+  const [language, setLanguage] = useState<Language>(session.language ?? 'es');
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>(session.unitSystem ?? 'metric');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setLanguage(session.language ?? 'es');
+    setUnitSystem(session.unitSystem ?? 'metric');
+  }, [session.language, session.unitSystem]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setMessage('');
+    setError('');
+    const result = await onSave(language, unitSystem);
+    setSaving(false);
+    if (result.success) {
+      setMessage(translate('Preferencias guardadas correctamente.', language));
+    } else {
+      setError(translate(result.message ?? 'No se pudieron guardar las preferencias.', language));
+    }
+  };
+
+  return (
+    <section style={{ ...tarjeta, padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px', textAlign: 'left' }}>
+      <h2 style={{ margin: 0 }}>{t('Idioma y unidades')}</h2>
+      {message && <p role="status" style={{ color: '#2e7d32', fontWeight: 'bold' }}>{message}</p>}
+      {error && <p role="alert" style={{ color: URJC.rojo, fontWeight: 'bold' }}>{error}</p>}
+      <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: 'bold' }}>
+        {t('Idioma')}
+        <select aria-label={t('Idioma')} value={language} onChange={(event) => setLanguage(event.target.value === 'en' ? 'en' : 'es')}>
+          <option value="es">Español (ES)</option>
+          <option value="en">English (EN)</option>
+        </select>
+      </label>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: 'bold' }}>
+        {t('Unidades')}
+        <select aria-label={t('Unidades')} value={unitSystem} onChange={(event) => setUnitSystem(event.target.value === 'imperial' ? 'imperial' : 'metric')}>
+          <option value="metric">{t('Métricas (kg, m, vasos)')}</option>
+          <option value="imperial">{t('Imperiales (lb, ft/in, fl oz)')}</option>
+        </select>
+      </label>
+      <button type="button" onClick={handleSave} disabled={saving} style={{ padding: '12px 20px', fontWeight: 'bold', alignSelf: 'flex-start' }}>
+        {saving ? '…' : t('Guardar preferencias')}
+      </button>
+    </section>
+  );
+}
+
 function App() {
-  const { session, login, register, logout, verifyEmail, resendVerificationEmail } = useAuth();
+  const { session, login, register, logout, verifyEmail, resendVerificationEmail, loadPreferences, updatePreferences } = useAuth();
+  const language = session?.language ?? 'es';
+  const unitSystem = session?.unitSystem ?? 'metric';
+  const t = (text: string) => translate(text, language);
 
   // Estados para formulario de acceso
   const [isRegister, setIsRegister] = useState(false);
@@ -478,6 +564,25 @@ function App() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
+  const [preferenceError, setPreferenceError] = useState('');
+
+  const handleOpenPreferences = async () => {
+    setPreferenceError('');
+    const result = await loadPreferences();
+    if (!result.success) setPreferenceError(t(result.message ?? 'No se pudieron consultar las preferencias.'));
+    setVista('preferencias');
+  };
+
+  const handleToggleLanguage = async (nextLanguage: Language) => {
+    setPreferenceError('');
+    const result = await updatePreferences({ language: nextLanguage, unitSystem });
+    if (!result.success) setPreferenceError(t(result.message ?? 'No se pudieron guardar las preferencias.'));
+  };
+
+  const handleSavePreferences = (nextLanguage: Language, nextUnitSystem: UnitSystem) => {
+    setPreferenceError('');
+    return updatePreferences({ language: nextLanguage, unitSystem: nextUnitSystem });
+  };
 
   const handleEmailVerification = async () => {
     setIsVerifying(true);
@@ -488,14 +593,14 @@ function App() {
       const result = await verifyEmail(email, verificationCode);
 
       if (result.success) {
-        setSuccessMessage('¡Correo confirmado con éxito! Ya puedes iniciar sesión.');
+        setSuccessMessage(t('¡Correo confirmado con éxito! Ya puedes iniciar sesión.'));
         setVerificationPending(false);
         setVerificationCode('');
       } else {
-        setError(result.message ?? 'El código no es válido o ha caducado. Solicita uno nuevo.');
+        setError(t(result.message ?? 'El código no es válido o ha caducado. Solicita uno nuevo.'));
       }
     } catch {
-      setError('Ocurrió un error al verificar el código.');
+      setError(t('Ocurrió un error al verificar el código.'));
     } finally {
       setIsVerifying(false);
     }
@@ -503,7 +608,7 @@ function App() {
 
   const handleResendEmail = async () => {
     if (!email) {
-      setError('Por favor, introduce tu email para reenviar el código de verificación.');
+      setError(t('Por favor, introduce tu email para reenviar el código de verificación.'));
       return;
     }
     setError('');
@@ -513,7 +618,7 @@ function App() {
     if (result.success) {
       setSuccessMessage('');
     } else {
-      setError(result.message ?? 'No se pudo completar la verificación de demostración.');
+      setError(t(result.message ?? 'No se pudo completar la verificación de demostración.'));
     }
   };
 
@@ -524,7 +629,7 @@ function App() {
 
     if (isRegister) {
       if (password !== confirmPassword) {
-        setError('Las contraseñas no coinciden.');
+        setError(t('Las contraseñas no coinciden.'));
         return;
       }
 
@@ -540,9 +645,9 @@ function App() {
       });
 
       if (!result.success) {
-        setError(result.message ?? 'Error al crear la cuenta. Inténtalo de nuevo.');
+        setError(t(result.message ?? 'Error al crear la cuenta. Inténtalo de nuevo.'));
       } else {
-        setSuccessMessage('Registro realizado.');
+        setSuccessMessage(t('Registro realizado.'));
         setVerificationPending(true);
         setIsRegister(false);
       }
@@ -552,10 +657,10 @@ function App() {
 
       if (!isSuccess) {
         if (typeof result === 'object' && result.emailNotVerified) {
-          setError('Debes confirmar tu correo electrónico antes de iniciar sesión.');
+          setError(t('Debes confirmar tu correo electrónico antes de iniciar sesión.'));
           setVerificationPending(true);
         } else {
-          setError('Usuario o contraseña incorrectos');
+          setError(t('Usuario o contraseña incorrectos'));
         }
       }
     }
@@ -594,6 +699,7 @@ function App() {
     setVerificationPending(false);
     setVerificationCode('');
     setVista('inicio');
+    setPreferenceError('');
   };
 
   // ==========================================
@@ -603,7 +709,8 @@ function App() {
     return (
       <div style={{ maxWidth: '400px', margin: '60px auto', padding: '20px', fontFamily: 'sans-serif', border: '1px solid #ccc', borderRadius: '8px' }}>
         <h2 style={{ textAlign: 'center' }}>Healthy Life — URJC</h2>
-        <RecuperarClaveView 
+        <RecuperarClaveView
+          language={language}
           onVolver={() => {
             setError('');
             setSuccessMessage('');
@@ -629,10 +736,23 @@ function App() {
           }}
         >
           <strong style={{ fontSize: '18px' }}>Healthy Life — URJC</strong>
-          <MainMenu onLogout={handleLogout} onMiPerfil={() => setVista('perfil')} onDatosSalud={() => setVista('salud')} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div role="group" aria-label="Language">
+              <button type="button" aria-pressed={language === 'es'} onClick={() => handleToggleLanguage('es')} style={{ padding: '7px 9px', opacity: language === 'es' ? 1 : 0.7 }}>ES</button>
+              <button type="button" aria-pressed={language === 'en'} onClick={() => handleToggleLanguage('en')} style={{ padding: '7px 9px', opacity: language === 'en' ? 1 : 0.7 }}>EN</button>
+            </div>
+            <MainMenu
+              onLogout={handleLogout}
+              onMiPerfil={() => setVista('perfil')}
+              onDatosSalud={() => setVista('salud')}
+              onPreferencias={handleOpenPreferences}
+              language={language}
+            />
+          </div>
         </header>
 
         <main style={{ maxWidth: '720px', margin: '40px auto', padding: '0 16px' }}>
+          {preferenceError && <p role="alert" style={{ color: URJC.rojo, marginBottom: '16px' }}>{preferenceError}</p>}
           {vista === 'perfil' && (
             <PerfilView
               session={session}
@@ -641,13 +761,14 @@ function App() {
               onCuentaEliminada={handleLogout}
             />
           )}
-          {vista === 'salud' && <SaludView onVolver={() => setVista('inicio')} />}
+          {vista === 'salud' && <SaludView onVolver={() => setVista('inicio')} language={language} unitSystem={unitSystem} />}
+          {vista === 'preferencias' && <PreferenciasView session={session} onSave={handleSavePreferences} />}
           {vista === 'inicio' && (
             <section style={{ ...tarjeta, padding: '28px' }}>
-              <h2 style={{ marginTop: 0, color: URJC.rojo }}>¡Sesión iniciada!</h2>
-              <p>Hola, <strong>{session.nombre}</strong> ({session.email}).</p>
+              <h2 style={{ marginTop: 0, color: URJC.rojo }}>{t('¡Sesión iniciada!')}</h2>
+              <p>{t('Hola,')} <strong>{session.nombre}</strong> ({session.email}).</p>
               <p style={{ fontSize: '14px', color: URJC.textoSuave }}>
-                Selecciona <strong>"Mi Perfil"</strong> en el menú desplegable superior para modificar tus datos personales, alergias y preferencias.
+                {t('Selecciona')} <strong>"{t('Mi perfil')}"</strong> {t('en el menú desplegable superior para modificar tus datos personales, alergias y preferencias.')}
               </p>
             </section>
           )}
@@ -662,29 +783,29 @@ function App() {
 
       {isVerifying ? (
         <div style={{ textAlign: 'center', padding: '20px' }}>
-          <p>Verificando tu código...</p>
+      <p>{t('Verificando tu código...')}</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <h3>{isRegister ? 'Crear Cuenta' : 'Control de Acceso'}</h3>
+      <h3>{isRegister ? t('Crear Cuenta') : t('Control de Acceso')}</h3>
 
           {error && <p style={{ fontSize: '14px', margin: '0', color: '#d9534f' }}>{error}</p>}
           {successMessage && <p style={{ fontSize: '14px', margin: '0', color: '#5cb85c' }}>{successMessage}</p>}
 
           {verificationPending && (
             <>
-              <p>Introduce el código de verificación para {email}.</p>
+              <p>{t('Introduce el código de verificación para')} {email}.</p>
               <input
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                placeholder="Código de verificación"
+                placeholder={t('Código de verificación')}
                 value={verificationCode}
                 onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 4))}
-                aria-label="Código de verificación"
+                aria-label={t('Código de verificación')}
               />
               <button type="button" onClick={handleEmailVerification} disabled={verificationCode.length !== 4}>
-                Verificar código
+                {t('Verificar código')}
               </button>
             </>
           )}
@@ -695,38 +816,38 @@ function App() {
               onClick={handleResendEmail}
               style={{ padding: '8px', backgroundColor: '#f0ad4e', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
             >
-              Ver instrucciones de verificación
+              {t('Ver instrucciones de verificación')}
             </button>
           )}
 
           {isRegister && (
-            <input type="text" placeholder="Nombre y Apellidos" value={nombre} onChange={(e) => setNombre(e.target.value)} style={{ padding: '8px' }} required />
+            <input type="text" placeholder={t('Nombre y Apellidos')} value={nombre} onChange={(e) => setNombre(e.target.value)} style={{ padding: '8px' }} required />
           )}
 
           <input type="email" placeholder="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} style={{ padding: '8px' }} required />
 
-          <input type="password" placeholder="Contraseña" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} style={{ padding: '8px' }} required />
+          <input type="password" placeholder={t('Contraseña')} value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} style={{ padding: '8px' }} required />
 
           {isRegister && (
-            <input type="password" placeholder="Confirmar Contraseña" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={{ padding: '8px' }} required />
+            <input type="password" placeholder={t('Confirmar Contraseña')} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={{ padding: '8px' }} required />
           )}
 
           {isRegister && (
             <>
               <label className="preference-question">
                 <input className="preference-checkbox" type="checkbox" checked={hasAllergies} onChange={(e) => sethasAllergies(e.target.checked)} />
-                ¿Tienes alergias o intolerancias?
+                {t('¿Tienes alergias o intolerancias?')}
               </label>
               {hasAllergies && (
-                <textarea className="preference-field" placeholder="Indica tus alergias o intolerancias" value={allergies} onChange={(e) => setAlergias(e.target.value)} required />
+                <textarea className="preference-field" placeholder={t('Indica tus alergias o intolerancias')} value={allergies} onChange={(e) => setAlergias(e.target.value)} required />
               )}
 
               <label className="preference-question">
                 <input className="preference-checkbox" type="checkbox" checked={hasDietaryPreferences} onChange={(e) => sethasDietaryPreferences(e.target.checked)} />
-                ¿Tienes preferencias dietéticas?
+                {t('¿Tienes preferencias dietéticas?')}
               </label>
               {hasDietaryPreferences && (
-                <textarea className="preference-field" placeholder="Indica tus preferencias dietéticas" value={dietaryPreferences} onChange={(e) => setPreferenciasDieteticas(e.target.value)} required />
+                <textarea className="preference-field" placeholder={t('Indica tus preferencias dietéticas')} value={dietaryPreferences} onChange={(e) => setPreferenciasDieteticas(e.target.value)} required />
               )}
             </>
           )}
@@ -742,15 +863,15 @@ function App() {
                   setAceptaTerminos(e.target.checked);
                   setError('');
                 }}
-                onInvalid={(e) => e.currentTarget.setCustomValidity('Marca esta casilla para continuar.')}
+                onInvalid={(e) => e.currentTarget.setCustomValidity(t('Marca esta casilla para continuar.'))}
                 required
               />
-              He leído y acepto los términos de uso y la política de privacidad
+              {t('He leído y acepto los términos de uso y la política de privacidad')}
             </label>
           )}
 
           <button type="submit" style={{ padding: '10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-            {isRegister ? 'Registrarse' : 'Entrar'}
+            {isRegister ? t('Registrarse') : t('Entrar')}
           </button>
 
           {/* BOTÓN INTERCEPTOR DE LA HU: Sólo aparece en la vista de Login */}
@@ -763,12 +884,12 @@ function App() {
               }} 
               style={{ textAlign: 'center', cursor: 'pointer', fontSize: '14px', color: '#0056b3', textDecoration: 'underline', margin: '4px 0 0' }}
             >
-              ¿Olvidaste tu contraseña?
+              {t('¿Olvidaste tu contraseña?')}
             </p>
           )}
 
           <p onClick={toggleForm} style={{ textAlign: 'center', cursor: 'pointer', fontSize: '14px', marginTop: '10px', textDecoration: 'underline' }}>
-            {isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
+            {isRegister ? t('¿Ya tienes cuenta? Inicia sesión') : t('¿No tienes cuenta? Regístrate')}
           </p>
         </form>
       )}
@@ -779,7 +900,8 @@ function App() {
 // ==========================================
 // NUEVO COMPONENTE AUXILIAR PARA LA HU DE RECUPERACIÓN
 // ==========================================
-function RecuperarClaveView({ onVolver }: { onVolver: () => void }) {
+function RecuperarClaveView({ onVolver, language }: { onVolver: () => void; language: Language }) {
+  const t = (text: string) => translate(text, language);
   const [email, setEmail] = useState('');
   const [enviado, setEnviado] = useState(false);
 
@@ -793,34 +915,34 @@ function RecuperarClaveView({ onVolver }: { onVolver: () => void }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' }}>
-      <h3>Recuperar Contraseña</h3>
+      <h3>{t('Recuperar Contraseña')}</h3>
       {!enviado ? (
         <form onSubmit={manejarEnvio} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <p style={{ margin: 0, fontSize: '14px', color: '#555', lineHeight: '1.4' }}>
-            Introduce tu dirección de correo electrónico para recibir un enlace de restablecimiento de contraseña.
+            {t('Introduce tu dirección de correo electrónico para recibir un enlace de restablecimiento de contraseña.')}
           </p>
           <input
             type="email"
-            placeholder="Introduce tu Email"
+            placeholder={t('Introduce tu Email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             style={{ padding: '8px' }}
             required
           />
           <button type="submit" style={{ padding: '10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', backgroundColor: '#c8102e', color: '#fff' }}>
-            Enviar enlace
+            {t('Enviar enlace')}
           </button>
         </form>
       ) : (
         /* Cumple con el criterio de seguridad de tu imagen de no revelar si existe el correo */
         <div style={{ padding: '10px', backgroundColor: '#fdecef', borderRadius: '4px', borderLeft: '4px solid #c8102e' }}>
           <p style={{ margin: 0, fontSize: '14px', color: '#c8102e', fontWeight: 'bold' }}>
-            Si el correo está registrado, recibirás un enlace temporal para cambiar la clave.
+            {t('Si el correo está registrado, recibirás un enlace temporal para cambiar la clave.')}
           </p>
         </div>
       )}
       <p onClick={onVolver} style={{ textAlign: 'center', cursor: 'pointer', fontSize: '14px', marginTop: '10px', textDecoration: 'underline', color: '#555' }}>
-        Volver al Control de Acceso
+        {t('Volver al Control de Acceso')}
       </p>
     </div>
   );

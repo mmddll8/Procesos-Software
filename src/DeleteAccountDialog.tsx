@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from './context/AuthContext';
+import type { Language } from './context/AuthContext';
+import { translate } from './i18n';
 
 // Paleta que recibe desde App.tsx (constante URJC) para no duplicar colores ni crear imports circulares
 export interface ColoresDialogo {
@@ -13,14 +15,16 @@ export interface ColoresDialogo {
 
 interface DeleteAccountDialogProps {
   colores: ColoresDialogo;
+  language: Language;
   onCancel: () => void;
   // Se llama al pulsar "Aceptar" tras borrar la cuenta
   onDeleted: () => void;
 }
 
 // HU-16 / SCRUM-94: diálogo de confirmación para eliminar la cuenta
-function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDialogProps) {
+function DeleteAccountDialog({ colores, language, onCancel, onDeleted }: DeleteAccountDialogProps) {
   const { deleteAccount } = useAuth();
+  const t = (text: string) => translate(text, language);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -31,7 +35,7 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
     setError('');
 
     if (!password) {
-      setError('Introduce tu contraseña para confirmar.');
+      setError(t('Introduce tu contraseña para confirmar.'));
       return;
     }
 
@@ -42,7 +46,7 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
     if (result.success) {
       setEliminada(true);
     } else {
-      setError(result.message ?? 'No se pudo eliminar la cuenta.');
+      setError(t(result.message ?? 'No se pudo eliminar la cuenta.'));
     }
   };
 
@@ -102,7 +106,7 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
       >
         <div style={{ background: `linear-gradient(135deg, ${colores.rojo}, ${colores.rojoOscuro})`, color: '#fff', padding: '18px 24px' }}>
           <h2 id="delete-account-title" style={{ margin: 0, fontSize: '20px', color: '#fff' }}>
-            {eliminada ? 'Cuenta eliminada' : 'Eliminar cuenta'}
+            {eliminada ? t('Cuenta eliminada') : t('Eliminar cuenta')}
           </h2>
         </div>
 
@@ -113,11 +117,11 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
               role="status"
               style={{ margin: 0, padding: '12px 14px', background: '#eaf7ed', color: '#2e7d32', borderRadius: '8px', fontWeight: 'bold' }}
             >
-              Tu cuenta y todos tus datos personales se han eliminado correctamente.
+              {t('Tu cuenta y todos tus datos personales se han eliminado correctamente.')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <button type="button" onClick={onDeleted} style={botonPrincipal} autoFocus>
-                Aceptar
+                {t('Aceptar')}
               </button>
             </div>
           </div>
@@ -127,13 +131,12 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
               id="delete-account-desc"
               style={{ padding: '12px 14px', background: colores.rojoSuave, borderLeft: `4px solid ${colores.rojo}`, borderRadius: '6px', color: colores.texto, fontSize: '14px', lineHeight: 1.5 }}
             >
-              <strong style={{ color: colores.rojoOscuro }}>Esta acción es IRREVERSIBLE.</strong> Se eliminarán tu cuenta y todos tus
-              datos personales: consentimiento, preferencias, datos de salud, rutinas, eventos y comunidades.
+              <strong style={{ color: colores.rojoOscuro }}>{t('Esta acción es IRREVERSIBLE.')}</strong> {t('Se eliminarán tu cuenta y todos tus datos personales: consentimiento, preferencias, datos de salud, rutinas, eventos y comunidades.')}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label htmlFor="delete-account-password" style={{ fontSize: '14px', fontWeight: 'bold', color: colores.texto }}>
-                Introduce tu contraseña para confirmar:
+                {t('Introduce tu contraseña para confirmar:')}
               </label>
               <input
                 id="delete-account-password"
@@ -158,14 +161,14 @@ function DeleteAccountDialog({ colores, onCancel, onDeleted }: DeleteAccountDial
 
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '12px' }}>
               <button type="button" onClick={onCancel} disabled={enviando} style={botonSecundario}>
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 type="submit"
                 disabled={enviando || !password}
                 style={{ ...botonPrincipal, opacity: enviando || !password ? 0.6 : 1, cursor: enviando || !password ? 'not-allowed' : 'pointer' }}
               >
-                {enviando ? 'Eliminando…' : 'Eliminar definitivamente'}
+                {enviando ? t('Eliminando…') : t('Eliminar definitivamente')}
               </button>
             </div>
           </form>

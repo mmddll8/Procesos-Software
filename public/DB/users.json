@@ -6,10 +6,27 @@
     "password": "password123",
     "hasAllergies": false,
     "hasDietaryPreferences": false,
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   },
   {
     "id_user": "aa.6127",
@@ -20,10 +37,29 @@
     "allergies": "12312",
     "hasDietaryPreferences": true,
     "dietaryPreferences": "444",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ],
+    "language": "en",
+    "unitSystem": "imperial"
   },
   {
     "id_user": "victor.5462",
@@ -34,10 +70,27 @@
     "allergies": "",
     "hasDietaryPreferences": false,
     "dietaryPreferences": "",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   },
   {
     "id_user": "victor.cadalso.3693",
@@ -48,10 +101,27 @@
     "allergies": "",
     "hasDietaryPreferences": false,
     "dietaryPreferences": "",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   },
   {
     "id_user": "victor.cadalso.9770",
@@ -62,10 +132,27 @@
     "allergies": "Gluten",
     "hasDietaryPreferences": true,
     "dietaryPreferences": "sodfaowf",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   },
   {
     "id_user": "jaime.bergad.6812",
@@ -76,10 +163,27 @@
     "allergies": "",
     "hasDietaryPreferences": false,
     "dietaryPreferences": "",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   },
   {
     "id_user": "jaime.bergad.3172",
@@ -90,9 +194,26 @@
     "allergies": "",
     "hasDietaryPreferences": false,
     "dietaryPreferences": "",
-    "salud": { "peso": 78, "altura": 1.75, "imc": 25.5, "horasUltimaNoche": 7.5, "promedioSemanal": 7.2, "vasosHoy": 6, "objetivoDiario": 8 },
-    "rutinas": ["Cardio de la mañana", "Estiramientos y movilidad"],
-    "eventos": ["Carrera solidaria del campus", "Taller de cocina saludable"],
-    "comunidades": ["Runners URJC", "Club de lectura saludable"]
+    "salud": {
+      "peso": 78,
+      "altura": 1.75,
+      "imc": 25.5,
+      "horasUltimaNoche": 7.5,
+      "promedioSemanal": 7.2,
+      "vasosHoy": 6,
+      "objetivoDiario": 8
+    },
+    "rutinas": [
+      "Cardio de la mañana",
+      "Estiramientos y movilidad"
+    ],
+    "eventos": [
+      "Carrera solidaria del campus",
+      "Taller de cocina saludable"
+    ],
+    "comunidades": [
+      "Runners URJC",
+      "Club de lectura saludable"
+    ]
   }
 ]
