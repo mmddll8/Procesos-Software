@@ -7,10 +7,13 @@ export interface UserPreferences {
   dietaryPreferences: string;
 }
 
+export type ProfileVisibility = 'public' | 'private';
+
 export interface UserSession extends UserPreferences {
   id_user: string;
   nombre: string;
   email: string;
+  profileVisibility?: ProfileVisibility;
 }
 
 export const TERMS_VERSION = '1.0';
@@ -78,7 +81,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           hasAllergies: foundUser.hasAllergies ?? false,
           allergies: foundUser.allergies ?? '',
           hasDietaryPreferences: foundUser.hasDietaryPreferences ?? false,
-          dietaryPreferences: foundUser.dietaryPreferences ?? ''
+          dietaryPreferences: foundUser.dietaryPreferences ?? '',
+          profileVisibility: foundUser.profileVisibility ?? 'public'
         };
 
         setSession(userSession);
@@ -111,6 +115,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         allergies: data.allergies,
         hasDietaryPreferences: data.hasDietaryPreferences,
         dietaryPreferences: data.dietaryPreferences,
+        profileVisibility: 'public',
         emailVerified: false,
         termsAcceptedAt: new Date().toISOString(),
         termsVersion: TERMS_VERSION
@@ -178,6 +183,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (updatedData.nombre !== undefined && updatedData.nombre.trim() === '') {
       return { success: false, message: 'El campo nombre no puede quedar vacío.' };
+    }
+
+    if (updatedData.profileVisibility !== undefined) {
+      if (updatedData.profileVisibility !== 'public' && updatedData.profileVisibility !== 'private') {
+        return { success: false, message: 'La visibilidad debe ser pública o privada.' };
+      }
+
+      try {
+        const response = await fetch('/api/users/profile-visibility', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id_user: session.id_user,
+            profileVisibility: updatedData.profileVisibility,
+          }),
+        });
+        const result = await response.json() as { error?: string };
+        if (!response.ok) {
+          return { success: false, message: result.error ?? 'No se pudo guardar la visibilidad del perfil.' };
+        }
+      } catch (error) {
+        console.error('Error al guardar la visibilidad del perfil:', error);
+        return { success: false, message: 'No se pudo contactar con el servidor para guardar la visibilidad.' };
+      }
     }
 
     const newSession: UserSession = { ...session, ...updatedData };
