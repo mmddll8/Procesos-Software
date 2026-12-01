@@ -75,6 +75,39 @@ const usersApi = (): Plugin => {
         }
       })
 
+      server.middlewares.use('/api/users/profile-visibility', async (req, res, next) => {
+        if (req.method !== 'PATCH') {
+          next()
+          return
+        }
+
+        try {
+          const body = await readBody(req) as { id_user?: unknown; profileVisibility?: unknown }
+          if (!body || typeof body.id_user !== 'string' || !body.id_user.trim()) {
+            respond(res, 400, { error: 'Falta el identificador del usuario.' })
+            return
+          }
+          if (body.profileVisibility !== 'public' && body.profileVisibility !== 'private') {
+            respond(res, 400, { error: 'La visibilidad debe ser pública o privada.' })
+            return
+          }
+
+          const users = JSON.parse(await fs.readFile(usersFile, 'utf8')) as UserRecord[]
+          const user = users.find((item) => item.id_user === body.id_user)
+          if (!user) {
+            respond(res, 404, { error: 'No existe ninguna cuenta con ese identificador.' })
+            return
+          }
+
+          user.profileVisibility = body.profileVisibility
+          await fs.writeFile(usersFile, `${JSON.stringify(users, null, 2)}\n`)
+          respond(res, 200, { success: true, profileVisibility: body.profileVisibility })
+        } catch (error) {
+          console.error('Error al guardar la visibilidad del perfil:', error)
+          respond(res, 500, { error: 'No se pudo guardar la visibilidad del perfil.' })
+        }
+      })
+
       // HU-16 / SCRUM-95: eliminar la cuenta y todos sus datos personales.
       // Comparte ruta con el registro (POST): cada middleware atiende solo su método y hace next() con el resto.
       server.middlewares.use('/api/users', async (req, res, next) => {
