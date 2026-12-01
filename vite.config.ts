@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vitest/config'
+import { getVisibleProfile } from './src/profileVisibility.js'
 
 const usersFile = path.resolve(process.cwd(), 'public/DB/users.json')
 
@@ -10,7 +11,16 @@ interface UserRecord {
   nombre: string
   email: string
   password: string
+  profileVisibility?: 'public' | 'private'
   emailVerified?: boolean
+  hasAllergies?: boolean
+  allergies?: string
+  hasDietaryPreferences?: boolean
+  dietaryPreferences?: string
+  salud?: unknown
+  rutinas?: unknown
+  eventos?: unknown
+  comunidades?: unknown
   [key: string]: unknown
 }
 
@@ -105,6 +115,33 @@ const usersApi = (): Plugin => {
         } catch (error) {
           console.error('Error al guardar la visibilidad del perfil:', error)
           respond(res, 500, { error: 'No se pudo guardar la visibilidad del perfil.' })
+        }
+      })
+
+      server.middlewares.use('/api/users/profile', async (req, res, next) => {
+        if (req.method !== 'GET') {
+          next()
+          return
+        }
+
+        try {
+          const idUser = new URL(req.url ?? '/', 'http://localhost').searchParams.get('id_user')?.trim()
+          if (!idUser) {
+            respond(res, 400, { error: 'Falta el identificador del usuario.' })
+            return
+          }
+
+          const users = JSON.parse(await fs.readFile(usersFile, 'utf8')) as UserRecord[]
+          const user = users.find((item) => item.id_user === idUser)
+          if (!user) {
+            respond(res, 404, { error: 'No existe ninguna cuenta con ese identificador.' })
+            return
+          }
+
+          respond(res, 200, { profile: getVisibleProfile(user) })
+        } catch (error) {
+          console.error('Error al consultar el perfil:', error)
+          respond(res, 500, { error: 'No se pudo consultar el perfil.' })
         }
       })
 
