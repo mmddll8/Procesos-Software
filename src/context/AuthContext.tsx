@@ -7,12 +7,16 @@ export interface UserPreferences {
   dietaryPreferences: string;
 }
 
+export type Language = 'es' | 'en';
+export type UnitSystem = 'metric' | 'imperial';
 export type ProfileVisibility = 'public' | 'private';
 
 export interface UserSession extends UserPreferences {
   id_user: string;
   nombre: string;
   email: string;
+  language?: Language;
+  unitSystem?: UnitSystem;
   profileVisibility?: ProfileVisibility;
 }
 
@@ -44,6 +48,8 @@ export interface AuthContextType {
 
   // HU-06: Editar perfil
   updateProfile: (updatedData: Partial<UserSession>) => Promise<{ success: boolean; message?: string }>;
+  loadPreferences: () => Promise<{ success: boolean; message?: string }>;
+  updatePreferences: (preferences: { language: Language; unitSystem: UnitSystem }) => Promise<{ success: boolean; message?: string }>;
 
   // HU-16: Eliminar cuenta
   deleteAccount: (password: string) => Promise<{ success: boolean; message?: string }>;
@@ -220,6 +226,60 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
+  const loadPreferences = async (): Promise<{ success: boolean; message?: string }> => {
+    if (!session) return { success: false, message: 'No existe sesión activa.' };
+
+    try {
+      const response = await fetch(`/api/preferences/${encodeURIComponent(session.id_user)}`);
+      const result = await response.json() as { language?: unknown; unitSystem?: unknown; error?: string };
+      if (!response.ok) {
+        return { success: false, message: result.error ?? 'No se pudieron consultar las preferencias.' };
+      }
+
+      const preferences = {
+        language: result.language === 'en' ? 'en' : result.language === 'es' ? 'es' : session.language ?? 'es',
+        unitSystem: result.unitSystem === 'imperial' ? 'imperial' : result.unitSystem === 'metric' ? 'metric' : session.unitSystem ?? 'metric',
+      } satisfies { language: Language; unitSystem: UnitSystem };
+      const updatedSession = { ...session, ...preferences };
+      setSession(updatedSession);
+      localStorage.setItem('hl_session', JSON.stringify(updatedSession));
+      setLocalUsers((users) => users.map((user) =>
+        user.id_user === session.id_user ? { ...user, ...preferences } : user
+      ));
+      return { success: true };
+    } catch (error) {
+      console.error('Error al consultar las preferencias:', error);
+      return { success: false, message: 'No se pudieron consultar las preferencias.' };
+    }
+  };
+
+  const updatePreferences = async (preferences: { language: Language; unitSystem: UnitSystem }): Promise<{ success: boolean; message?: string }> => {
+    if (!session) return { success: false, message: 'No existe sesión activa.' };
+
+    try {
+      const response = await fetch(`/api/preferences/${encodeURIComponent(session.id_user)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(preferences),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) {
+        return { success: false, message: result.error ?? 'No se pudieron guardar las preferencias.' };
+      }
+
+      const updatedSession = { ...session, ...preferences };
+      setSession(updatedSession);
+      localStorage.setItem('hl_session', JSON.stringify(updatedSession));
+      setLocalUsers((users) => users.map((user) =>
+        user.id_user === session.id_user ? { ...user, ...preferences } : user
+      ));
+      return { success: true };
+    } catch (error) {
+      console.error('Error al guardar las preferencias:', error);
+      return { success: false, message: 'No se pudieron guardar las preferencias.' };
+    }
+  };
+
   // HU-16: borra la cuenta en el servidor. No cierra la sesión: eso lo hace la interfaz
   // cuando el usuario confirma el mensaje de éxito (SCRUM-96).
   const deleteAccount = async (password: string): Promise<{ success: boolean; message?: string }> => {
@@ -261,6 +321,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyEmail,
         resendVerificationEmail,
         updateProfile,
+        loadPreferences,
+        updatePreferences,
         deleteAccount
       }}
     >

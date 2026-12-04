@@ -1,14 +1,19 @@
 import { useState } from 'react';
+import type { Language } from './context/AuthContext';
+import { translate } from './i18n';
 
 interface MainMenuProps {
   onLogout: () => void;
   onMiPerfil: () => void;
   onDatosSalud: () => void;
+  onPreferencias: () => void;
+  language: Language;
 }
 
 // Desplegable "Mi cuenta", arriba a la derecha, con perfil (HU-08) y datos de salud (HU-10)
-function MainMenu({ onLogout, onMiPerfil, onDatosSalud }: MainMenuProps) {
+function MainMenu({ onLogout, onMiPerfil, onDatosSalud, onPreferencias, language }: MainMenuProps) {
   const [abierto, setAbierto] = useState(false);
+  const t = (text: string) => translate(text, language);
 
   const elegirPerfil = () => {
     onMiPerfil();
@@ -17,6 +22,11 @@ function MainMenu({ onLogout, onMiPerfil, onDatosSalud }: MainMenuProps) {
 
   const elegirSalud = () => {
     onDatosSalud();
+    setAbierto(false);
+  };
+
+  const elegirPreferencias = () => {
+    onPreferencias();
     setAbierto(false);
   };
 
@@ -48,7 +58,7 @@ function MainMenu({ onLogout, onMiPerfil, onDatosSalud }: MainMenuProps) {
           fontWeight: 'bold',
         }}
       >
-        Mi cuenta ▾
+        {t('Mi cuenta')} ▾
       </button>
 
       {abierto && (
@@ -68,14 +78,17 @@ function MainMenu({ onLogout, onMiPerfil, onDatosSalud }: MainMenuProps) {
           }}
         >
           <button type="button" onClick={elegirPerfil} style={opcion}>
-            Mi perfil
+            {t('Mi perfil')}
           </button>
           <button type="button" onClick={elegirSalud} style={opcion}>
-            Datos básicos de salud
+            {t('Datos básicos de salud')}
+          </button>
+          <button type="button" onClick={elegirPreferencias} style={opcion}>
+            {t('Idioma y unidades')}
           </button>
           <div style={{ height: '1px', background: '#eee' }} />
           <button type="button" onClick={onLogout} style={{ ...opcion, color: '#c8102e' }}>
-            Cerrar sesión
+            {t('Cerrar sesión')}
           </button>
         </div>
       )}

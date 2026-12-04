@@ -58,7 +58,9 @@
     "comunidades": [
       "Runners URJC",
       "Club de lectura saludable"
-    ]
+    ],
+    "language": "en",
+    "unitSystem": "imperial"
   },
   {
     "id_user": "victor.5462",
