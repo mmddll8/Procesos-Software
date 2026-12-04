@@ -4,6 +4,7 @@
     "nombre": "Carlos Pérez",
     "email": "carlos@urjc.es",
     "password": "password123",
+    "profileVisibility": "public",
     "hasAllergies": false,
     "hasDietaryPreferences": false,
     "salud": {
@@ -215,5 +216,18 @@
       "Runners URJC",
       "Club de lectura saludable"
     ]
+  },
+  {
+    "id_user": "rim.1025",
+    "nombre": "rim",
+    "email": "jndjn@dj",
+    "password": "123",
+    "hasAllergies": false,
+    "allergies": "",
+    "hasDietaryPreferences": false,
+    "dietaryPreferences": "",
+    "emailVerified": true,
+    "termsAcceptedAt": "2026-11-10T12:48:13.122Z",
+    "termsVersion": "1.0"
   }
 ]

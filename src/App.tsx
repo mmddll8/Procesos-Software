@@ -76,6 +76,7 @@ function PerfilView({
   const [allergies, setAllergies] = useState(session.allergies || '');
   const [hasDietaryPreferences, setHasDietaryPreferences] = useState(session.hasDietaryPreferences || false);
   const [dietaryPreferences, setDietaryPreferences] = useState(session.dietaryPreferences || '');
+  const [profileVisibility, setProfileVisibility] = useState<'public' | 'private'>(session.profileVisibility || 'public');
 
   // Datos de salud del perfil y modo edición
 
@@ -93,6 +94,7 @@ function PerfilView({
     setAllergies(session.allergies || '');
     setHasDietaryPreferences(session.hasDietaryPreferences || false);
     setDietaryPreferences(session.dietaryPreferences || '');
+    setProfileVisibility(session.profileVisibility || 'public');
   }, [session]);
 
   const iniciales = (nombre || session.nombre)
@@ -120,6 +122,7 @@ function PerfilView({
       allergies: hasAllergies ? allergies : '',
       hasDietaryPreferences,
       dietaryPreferences: hasDietaryPreferences ? dietaryPreferences : '',
+      profileVisibility,
     });
 
     if (result.success) {
@@ -293,6 +296,32 @@ function PerfilView({
             style={{ padding: '10px', borderRadius: '6px', border: '1px solid #e0e0e0', background: URJC.grisSuave, color: '#777', fontSize: '15px' }}
           />
         </div>
+
+        <fieldset style={{ border: '1px solid #ddd', borderRadius: '10px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <legend style={{ padding: '0 6px', fontSize: '15px', fontWeight: 'bold', color: URJC.texto }}>
+            Visibilidad del perfil
+          </legend>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+            <input
+              type="radio"
+              name="profileVisibility"
+              value="public"
+              checked={profileVisibility === 'public'}
+              onChange={() => setProfileVisibility('public')}
+            />
+            <span><strong>Público</strong><br /><small>Otros usuarios pueden consultar tu perfil completo.</small></span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+            <input
+              type="radio"
+              name="profileVisibility"
+              value="private"
+              checked={profileVisibility === 'private'}
+              onChange={() => setProfileVisibility('private')}
+            />
+            <span><strong>Privado</strong><br /><small>Otros usuarios solo podrán ver información mínima.</small></span>
+          </label>
+        </fieldset>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: 'bold' }}>
