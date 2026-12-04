@@ -85,6 +85,51 @@ const usersApi = (): Plugin => {
         }
       })
 
+      server.middlewares.use('/api/preferences', async (req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'PUT') {
+          next()
+          return
+        }
+
+        try {
+          const userId = decodeURIComponent((req.url ?? '').split('?')[0].replace(/^\/+/, ''))
+          if (!userId || userId.includes('/')) {
+            respond(res, 400, { error: 'El identificador de usuario no es válido.' })
+            return
+          }
+
+          const users = JSON.parse(await fs.readFile(usersFile, 'utf8')) as UserRecord[]
+          const user = users.find((item) => item.id_user === userId)
+          if (!user) {
+            respond(res, 404, { error: 'No existe ninguna cuenta con ese identificador.' })
+            return
+          }
+
+          if (req.method === 'GET') {
+            respond(res, 200, {
+              language: user.language === 'en' ? 'en' : 'es',
+              unitSystem: user.unitSystem === 'imperial' ? 'imperial' : 'metric',
+            })
+            return
+          }
+
+          const body = await readBody(req) as { language?: unknown; unitSystem?: unknown }
+          if (!body || (body.language !== 'es' && body.language !== 'en') ||
+            (body.unitSystem !== 'metric' && body.unitSystem !== 'imperial')) {
+            respond(res, 400, { error: 'El idioma o el sistema de unidades no es válido.' })
+            return
+          }
+
+          user.language = body.language
+          user.unitSystem = body.unitSystem
+          await fs.writeFile(usersFile, `${JSON.stringify(users, null, 2)}\n`)
+          respond(res, 200, { language: user.language, unitSystem: user.unitSystem })
+        } catch (error) {
+          console.error('Error al gestionar las preferencias:', error)
+          respond(res, 500, { error: 'No se pudieron gestionar las preferencias.' })
+        }
+      })
+
       server.middlewares.use('/api/users/profile-visibility', async (req, res, next) => {
         if (req.method !== 'PATCH') {
           next()
