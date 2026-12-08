@@ -5,13 +5,14 @@ import { translate } from './i18n';
 interface MainMenuProps {
   onLogout: () => void;
   onMiPerfil: () => void;
+  onVerOtroPerfil: () => void;
   onDatosSalud: () => void;
   onPreferencias: () => void;
   language: Language;
 }
 
 // Desplegable "Mi cuenta", arriba a la derecha, con perfil (HU-08) y datos de salud (HU-10)
-function MainMenu({ onLogout, onMiPerfil, onDatosSalud, onPreferencias, language }: MainMenuProps) {
+function MainMenu({ onLogout, onMiPerfil, onVerOtroPerfil, onDatosSalud, onPreferencias, language }: MainMenuProps) {
   const [abierto, setAbierto] = useState(false);
   const t = (text: string) => translate(text, language);
 
@@ -79,6 +80,9 @@ function MainMenu({ onLogout, onMiPerfil, onDatosSalud, onPreferencias, language
         >
           <button type="button" onClick={elegirPerfil} style={opcion}>
             {t('Mi perfil')}
+          </button>
+          <button type="button" onClick={() => { onVerOtroPerfil(); setAbierto(false); }} style={opcion}>
+            {t('Ver otro perfil')}
           </button>
           <button type="button" onClick={elegirSalud} style={opcion}>
             {t('Datos básicos de salud')}

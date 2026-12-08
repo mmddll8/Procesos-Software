@@ -183,7 +183,10 @@ const usersApi = (): Plugin => {
             return
           }
 
-          respond(res, 200, { profile: getVisibleProfile(user) })
+          respond(res, 200, {
+            visibility: user.profileVisibility === 'private' ? 'private' : 'public',
+            profile: getVisibleProfile(user),
+          })
         } catch (error) {
           console.error('Error al consultar el perfil:', error)
           respond(res, 500, { error: 'No se pudo consultar el perfil.' })

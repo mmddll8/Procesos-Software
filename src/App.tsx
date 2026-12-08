@@ -3,8 +3,9 @@ import { useAuth, type Language, type UnitSystem, type UserSession } from './con
 import MainMenu from './mainmenu';
 import DeleteAccountDialog from './DeleteAccountDialog';
 import { translate } from './i18n';
+import type { ProfileLookupResponse, VisibleProfile } from './profileVisibility';
 
-type Vista = 'inicio' | 'perfil' | 'salud' | 'preferencias' | 'recuperar';
+type Vista = 'inicio' | 'perfil' | 'perfilAjeno' | 'salud' | 'preferencias' | 'recuperar';
 
 // Colores institucionales de la URJC
 const URJC = {
@@ -299,7 +300,7 @@ function PerfilView({
 
         <fieldset style={{ border: '1px solid #ddd', borderRadius: '10px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <legend style={{ padding: '0 6px', fontSize: '15px', fontWeight: 'bold', color: URJC.texto }}>
-            Visibilidad del perfil
+            {t('Visibilidad del perfil')}
           </legend>
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
             <input
@@ -309,7 +310,7 @@ function PerfilView({
               checked={profileVisibility === 'public'}
               onChange={() => setProfileVisibility('public')}
             />
-            <span><strong>Público</strong><br /><small>Otros usuarios pueden consultar tu perfil completo.</small></span>
+            <span><strong>{t('Público')}</strong><br /><small>{t('Otros usuarios pueden consultar tu perfil completo.')}</small></span>
           </label>
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
             <input
@@ -319,7 +320,7 @@ function PerfilView({
               checked={profileVisibility === 'private'}
               onChange={() => setProfileVisibility('private')}
             />
-            <span><strong>Privado</strong><br /><small>Otros usuarios solo podrán ver información mínima.</small></span>
+            <span><strong>{t('Privado')}</strong><br /><small>{t('Otros usuarios solo podrán ver información mínima.')}</small></span>
           </label>
         </fieldset>
 
@@ -404,6 +405,258 @@ function PerfilView({
         </div>
       </form>
       )}
+    </section>
+  );
+}
+
+function esRegistro(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
+function esPerfilVisible(valor: unknown): valor is VisibleProfile {
+  return esRegistro(valor) && typeof valor.id_user === 'string' && typeof valor.nombre === 'string';
+}
+
+function esRespuestaPerfil(valor: unknown): valor is ProfileLookupResponse {
+  return esRegistro(valor)
+    && (valor.visibility === 'public' || valor.visibility === 'private')
+    && esPerfilVisible(valor.profile);
+}
+
+function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: () => void }) {
+  const t = (text: string) => translate(text, language);
+  const [idUsuario, setIdUsuario] = useState('');
+  const [perfil, setPerfil] = useState<ProfileLookupResponse | null>(null);
+  const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(false);
+
+  const buscarPerfil = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const id = idUsuario.trim();
+    setError('');
+    setPerfil(null);
+
+    if (!id) {
+      setError(t('Introduce el ID del usuario.'));
+      return;
+    }
+
+    setCargando(true);
+    try {
+      const response = await fetch(`/api/users/profile?id_user=${encodeURIComponent(id)}`);
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const message = esRegistro(payload) && typeof payload.error === 'string'
+          ? payload.error
+          : 'No se pudo consultar el perfil.';
+        setError(t(message));
+      } else if (!esRespuestaPerfil(payload)) {
+        setError(t('La respuesta del servidor no es válida.'));
+      } else {
+        setPerfil(payload);
+      }
+    } catch (requestError) {
+      console.error('Error al consultar el perfil de otro usuario:', requestError);
+      setError(t('No se pudo contactar con el servidor para consultar el perfil.'));
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const formatValue = (value: unknown): string => {
+    if (typeof value === 'string' || typeof value === 'number') return String(value);
+    if (typeof value === 'boolean') return t(value ? 'Sí' : 'No');
+    return '';
+  };
+
+  const profile = perfil?.profile;
+  const healthEntries = profile && esRegistro(profile.salud)
+    ? Object.entries(profile.salud).filter(([, value]) => formatValue(value) !== '')
+    : [];
+  const activities = profile
+    ? [
+        { label: 'Rutinas', values: profile.rutinas },
+        { label: 'Eventos', values: profile.eventos },
+        { label: 'Comunidades', values: profile.comunidades },
+      ].map(({ label, values }) => ({
+        label,
+        items: Array.isArray(values) ? values.map(formatValue).filter(Boolean) : [],
+      })).filter(({ items }) => items.length > 0)
+    : [];
+  const inicialesPerfil = profile?.nombre
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0].toUpperCase())
+    .join('');
+  const allergyValue = profile?.hasAllergies === false
+    ? t('No')
+    : profile?.hasAllergies
+      ? formatValue(profile.allergies) || t('Sí, sin detallar')
+      : '';
+  const dietaryValue = profile?.hasDietaryPreferences === false
+    ? t('No')
+    : profile?.hasDietaryPreferences
+      ? formatValue(profile.dietaryPreferences) || t('Sí, sin detallar')
+      : '';
+  const personalDetails = profile
+    ? [
+        { label: 'Alergias o intolerancias', icon: '🥜', value: allergyValue },
+        { label: 'Preferencias dietéticas', icon: '🥗', value: dietaryValue },
+      ].filter(({ value }) => value !== '')
+    : [];
+
+  return (
+    <section style={tarjeta}>
+      <div style={{
+        background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
+        color: '#fff',
+        padding: '24px 28px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '16px',
+      }}>
+        <div style={{
+          width: '58px',
+          height: '58px',
+          borderRadius: '50%',
+          background: '#fff',
+          color: URJC.rojo,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '28px',
+          flexShrink: 0,
+        }}>🔎</div>
+        <div>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
+            Healthy Life
+          </div>
+          <h2 style={{ margin: '4px 0 0', fontSize: '23px', color: '#fff' }}>{t('Consultar otro perfil')}</h2>
+        </div>
+      </div>
+
+      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <form onSubmit={buscarPerfil} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'end' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 220px', fontWeight: 'bold' }}>
+            {t('ID del usuario')}
+            <input
+              value={idUsuario}
+              onChange={(event) => setIdUsuario(event.target.value)}
+              aria-label={t('ID del usuario')}
+              style={{ padding: '11px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '15px', fontWeight: 'normal' }}
+            />
+          </label>
+          <button type="submit" disabled={cargando} style={{ padding: '12px 20px', border: 'none', borderRadius: '8px', background: URJC.rojo, color: '#fff', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}>
+            {cargando ? t('Buscando…') : `🔍 ${t('Buscar perfil')}`}
+          </button>
+        </form>
+
+        {error && <div role="alert" style={{ padding: '12px 14px', background: URJC.rojoSuave, color: URJC.rojoOscuro, borderRadius: '8px', fontWeight: 'bold' }}>{error}</div>}
+
+        {perfil && (
+          <section aria-label={t('Perfil consultado')} style={{ border: '1px solid #eee', borderRadius: '14px', overflow: 'hidden' }}>
+            <div style={{
+              background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
+              color: '#fff',
+              padding: '22px 24px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+            }}>
+              <div style={{
+                width: '62px',
+                height: '62px',
+                borderRadius: '50%',
+                background: '#fff',
+                color: URJC.rojo,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '22px',
+                fontWeight: 'bold',
+                flexShrink: 0,
+              }}>{inicialesPerfil || 'U'}</div>
+              <div>
+                <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
+                  {perfil.visibility === 'public' ? `🌐 ${t('Perfil público')}` : `🔒 ${t('Perfil privado')}`}
+                </div>
+                <h3 style={{ margin: '4px 0 0', color: '#fff', fontSize: '22px' }}>{profile?.nombre}</h3>
+              </div>
+            </div>
+
+            {perfil.visibility === 'private' ? (
+              <div style={{ padding: '22px 24px' }}>
+                <div style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '16px', color: URJC.textoSuave }}>
+                  🔒 {t('Este perfil es privado. Solo se muestra información básica.')}
+                </div>
+              </div>
+            ) : (
+              <div style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {personalDetails.length > 0 && (
+                  <div>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('📋 Datos personales')}</h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
+                      {personalDetails.map((detail) => (
+                        <div key={detail.label} style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '14px' }}>
+                          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: URJC.textoSuave, fontWeight: 'bold', marginBottom: '6px' }}>
+                            {detail.icon} {t(detail.label)}
+                          </div>
+                          <div style={{ color: URJC.texto, wordBreak: 'break-word' }}>{detail.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {healthEntries.length > 0 && (
+                  <div>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('💚 Datos de salud')}</h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+                      {healthEntries.map(([key, value]) => (
+                        <div key={key} style={{ background: URJC.rojoSuave, borderRadius: '12px', padding: '14px' }}>
+                          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: URJC.rojoOscuro, fontWeight: 'bold', marginBottom: '6px' }}>{t(key)}</div>
+                          <div style={{ fontSize: '20px', fontWeight: 'bold', color: URJC.texto }}>{formatValue(value)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activities.length > 0 && (
+                  <div>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('🌟 Actividad')}</h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+                      {activities.map(({ label, items }) => (
+                        <div key={label} style={{ border: '1px solid #eee', borderRadius: '12px', padding: '14px' }}>
+                          <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>
+                            {label === 'Rutinas' ? '🏃' : label === 'Eventos' ? '📅' : '👥'} {t(label)}
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                            {items.map((item, index) => (
+                              <span key={`${label}-${index}`} style={{ background: URJC.rojoSuave, color: URJC.rojoOscuro, borderRadius: '999px', padding: '6px 12px', fontSize: '14px' }}>
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {personalDetails.length === 0 && healthEntries.length === 0 && activities.length === 0 && (
+                  <p>{t('No hay más información disponible para este perfil.')}</p>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        <button type="button" onClick={onVolver} style={{ padding: '10px 18px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: '#fff', color: URJC.rojo, cursor: 'pointer', fontWeight: 'bold', alignSelf: 'center' }}>
+          {t('Volver al inicio')}
+        </button>
+      </div>
     </section>
   );
 }
@@ -773,6 +1026,7 @@ function App() {
             <MainMenu
               onLogout={handleLogout}
               onMiPerfil={() => setVista('perfil')}
+              onVerOtroPerfil={() => setVista('perfilAjeno')}
               onDatosSalud={() => setVista('salud')}
               onPreferencias={handleOpenPreferences}
               language={language}
@@ -790,6 +1044,7 @@ function App() {
               onCuentaEliminada={handleLogout}
             />
           )}
+          {vista === 'perfilAjeno' && <OtroPerfilView language={language} onVolver={() => setVista('inicio')} />}
           {vista === 'salud' && <SaludView onVolver={() => setVista('inicio')} language={language} unitSystem={unitSystem} />}
           {vista === 'preferencias' && <PreferenciasView session={session} onSave={handleSavePreferences} />}
           {vista === 'inicio' && (
