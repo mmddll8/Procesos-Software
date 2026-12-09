@@ -18,7 +18,6 @@ export interface ProfileRecord {
 export interface PublicProfile {
   id_user: string;
   nombre: string;
-  email?: string;
   hasAllergies?: boolean;
   allergies?: string;
   hasDietaryPreferences?: boolean;
@@ -29,7 +28,12 @@ export interface PublicProfile {
   comunidades?: unknown;
 }
 
-export type VisibleProfile = PublicProfile | Pick<PublicProfile, 'id_user' | 'nombre'>;
+export type VisibleProfile = PublicProfile;
+
+export interface ProfileLookupResponse {
+  visibility: ProfileVisibility;
+  profile: VisibleProfile;
+}
 
 export function getVisibleProfile(user: ProfileRecord): VisibleProfile {
   if (user.profileVisibility === 'private') {
@@ -39,7 +43,6 @@ export function getVisibleProfile(user: ProfileRecord): VisibleProfile {
   return {
     id_user: user.id_user,
     nombre: user.nombre,
-    email: user.email,
     hasAllergies: user.hasAllergies,
     allergies: user.allergies,
     hasDietaryPreferences: user.hasDietaryPreferences,
