@@ -55,6 +55,11 @@ export interface AuthContextType {
   deleteAccount: (password: string) => Promise<{ success: boolean; message?: string }>;
 }
 
+const clearStoredSession = () => {
+  localStorage.removeItem('hl_session');
+  localStorage.removeItem('hl_user_id');
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -280,8 +285,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // HU-16: borra la cuenta en el servidor. No cierra la sesión: eso lo hace la interfaz
-  // cuando el usuario confirma el mensaje de éxito (SCRUM-96).
+
   const deleteAccount = async (password: string): Promise<{ success: boolean; message?: string }> => {
     if (!session) return { success: false, message: 'No existe sesión activa.' };
     if (!password) return { success: false, message: 'Introduce tu contraseña para confirmar.' };
@@ -298,6 +302,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       setLocalUsers((prev) => prev.filter((u) => u.id_user !== session.id_user));
+      clearStoredSession();
       return { success: true };
     } catch (error) {
       console.error('Error al eliminar la cuenta:', error);
@@ -307,8 +312,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     setSession(null);
-    localStorage.removeItem('hl_session');
-    localStorage.removeItem('hl_user_id');
+    clearStoredSession();
   };
 
   return (
