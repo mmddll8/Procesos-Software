@@ -1,3 +1,4 @@
+import ChangePasswordView from './ChangePasswordView';
 import { useState, useEffect } from 'react';
 import { useAuth, type Language, type UnitSystem, type UserSession } from './context/AuthContext';
 import MainMenu from './mainmenu';
@@ -5,7 +6,8 @@ import DeleteAccountDialog from './DeleteAccountDialog';
 import { translate } from './i18n';
 import type { ProfileLookupResponse, VisibleProfile } from './profileVisibility';
 
-type Vista = 'inicio' | 'perfil' | 'perfilAjeno' | 'salud' | 'preferencias' | 'recuperar';
+type Vista = 'inicio' | 'perfil' | 'perfilAjeno' | 'salud' | 'preferencias' | 'recuperar' | 'cambiarClave';
+
 
 // Colores institucionales de la URJC
 const URJC = {
@@ -1023,12 +1025,13 @@ function App() {
               <button type="button" aria-pressed={language === 'es'} onClick={() => handleToggleLanguage('es')} style={{ padding: '7px 9px', opacity: language === 'es' ? 1 : 0.7 }}>ES</button>
               <button type="button" aria-pressed={language === 'en'} onClick={() => handleToggleLanguage('en')} style={{ padding: '7px 9px', opacity: language === 'en' ? 1 : 0.7 }}>EN</button>
             </div>
-            <MainMenu
+                        <MainMenu
               onLogout={handleLogout}
               onMiPerfil={() => setVista('perfil')}
               onVerOtroPerfil={() => setVista('perfilAjeno')}
               onDatosSalud={() => setVista('salud')}
               onPreferencias={handleOpenPreferences}
+              onCambiarContrasena={() => setVista('cambiarClave')}
               language={language}
             />
           </div>
@@ -1047,6 +1050,8 @@ function App() {
           {vista === 'perfilAjeno' && <OtroPerfilView language={language} onVolver={() => setVista('inicio')} />}
           {vista === 'salud' && <SaludView onVolver={() => setVista('inicio')} language={language} unitSystem={unitSystem} />}
           {vista === 'preferencias' && <PreferenciasView session={session} onSave={handleSavePreferences} />}
+          {vista === 'cambiarClave' && <ChangePasswordView language={language} onVolver={() => setVista('inicio')} />}
+
           {vista === 'inicio' && (
             <section style={{ ...tarjeta, padding: '28px' }}>
               <h2 style={{ marginTop: 0, color: URJC.rojo }}>{t('¡Sesión iniciada!')}</h2>

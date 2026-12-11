@@ -51,9 +51,15 @@ export interface AuthContextType {
   loadPreferences: () => Promise<{ success: boolean; message?: string }>;
   updatePreferences: (preferences: { language: Language; unitSystem: UnitSystem }) => Promise<{ success: boolean; message?: string }>;
 
-  // HU-16: Eliminar cuenta
+    // HU-16: Eliminar cuenta
   deleteAccount: (password: string) => Promise<{ success: boolean; message?: string }>;
+
+  // Cambiar contraseña
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message?: string }>;
 }
+
+
+
 
 const clearStoredSession = () => {
   localStorage.removeItem('hl_session');
@@ -310,6 +316,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+    const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message?: string }> => {
+    if (!session) return { success: false, message: 'No existe sesión activa.' };
+
+    try {
+      const response = await fetch('/api/users/password', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id_user: session.id_user,
+          currentPassword,
+          newPassword,
+        }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        return { success: false, message: result.error ?? 'No se pudo actualizar la contraseña.' };
+      }
+
+      setLocalUsers((prev) =>
+        prev.map((u) => (u.id_user === session.id_user ? { ...u, password: newPassword } : u))
+      );
+      return { success: true };
+    } catch (error) {
+      console.error('Error al actualizar la contraseña:', error);
+      return { success: false, message: 'No se pudo contactar con el servidor para cambiar la contraseña.' };
+    }
+  };
+
+
   const logout = () => {
     setSession(null);
     clearStoredSession();
@@ -317,7 +355,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{
+            value={{
         session,
         login,
         register,
@@ -327,8 +365,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateProfile,
         loadPreferences,
         updatePreferences,
-        deleteAccount
+        deleteAccount,
+        changePassword,
       }}
+
     >
       {children}
     </AuthContext.Provider>
