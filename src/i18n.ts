@@ -1,6 +1,7 @@
 import type { Language } from './context/AuthContext';
 
 const english: Record<string, string> = {
+  'Inicio': 'Home',
   'Tu salud, tus rutinas y tu comunidad universitaria en un solo lugar.': 'Your health, routines and university community in one place.',
   'Mi cuenta': 'My account',
   'Mi perfil': 'My profile',
@@ -27,7 +28,7 @@ const english: Record<string, string> = {
   'Datos básicos de salud': 'Basic health data',
   'Idioma y unidades': 'Language and units',
   'Cerrar sesión': 'Log out',
-  '📋 Mis datos': '📋 My details',
+  'Mis datos': 'My details',
   'Nombre completo': 'Full name',
   'Email': 'Email',
   'Sí': 'Yes',
@@ -35,10 +36,10 @@ const english: Record<string, string> = {
   'Preferencias dietéticas': 'Dietary preferences',
   'Sí, sin detallar': 'Yes, not specified',
   'No': 'No',
-  '🌟 Mi actividad': '🌟 My activity',
-  '🏃 Mis rutinas': '🏃 My routines',
-  '📅 Mis eventos': '📅 My events',
-  '👥 Mis comunidades': '👥 My communities',
+  'Mi actividad': 'My activity',
+  'Mis rutinas': 'My routines',
+  'Mis eventos': 'My events',
+  'Mis comunidades': 'My communities',
   'Cardio de la mañana': 'Morning cardio',
   'Estiramientos y movilidad': 'Stretching and mobility',
   'Carrera solidaria del campus': 'Campus charity run',
@@ -47,10 +48,9 @@ const english: Record<string, string> = {
   'Club de lectura saludable': 'Healthy reading club',
   'Editar datos personales': 'Edit personal details',
   'Volver al inicio': 'Back to home',
-  '⚠️ Eliminar cuenta': '⚠️ Delete account',
+  'Eliminar cuenta': 'Delete account',
   'Borra tu cuenta y todos tus datos personales de Healthy Life. Esta acción no se puede deshacer.':
     'Delete your account and all your personal data from Healthy Life. This action cannot be undone.',
-  'Eliminar cuenta': 'Delete account',
   'Editar Datos Personales': 'Edit Personal Details',
   'Visibilidad del perfil': 'Profile visibility',
   'Público': 'Public',

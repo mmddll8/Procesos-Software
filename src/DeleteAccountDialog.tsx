@@ -104,7 +104,7 @@ function DeleteAccountDialog({ colores, language, onCancel, onDeleted }: DeleteA
           fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ background: `linear-gradient(135deg, ${colores.rojo}, ${colores.rojoOscuro})`, color: '#fff', padding: '18px 24px' }}>
+        <div style={{ background: colores.rojo, color: '#fff', padding: '18px 24px' }}>
           <h2 id="delete-account-title" style={{ margin: 0, fontSize: '20px', color: '#fff' }}>
             {eliminada ? t('Cuenta eliminada') : t('Eliminar cuenta')}
           </h2>
