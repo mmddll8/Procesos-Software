@@ -1067,7 +1067,15 @@ function App() {
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '60px auto', padding: '20px', fontFamily: 'sans-serif', border: '1px solid #ccc', borderRadius: '8px' }}>
+    <div className="login-page">
+      <aside className="login-brand">
+        <div className="login-brand-logo" aria-hidden="true">❤</div>
+        <p className="login-brand-name">Healthy Life</p>
+        <p className="login-brand-sub">URJC</p>
+        <p className="login-brand-text">{t('Tu salud, tus rutinas y tu comunidad universitaria en un solo lugar.')}</p>
+      </aside>
+      <div className="login-panel">
+      <div className="login-form">
       <h2 style={{ textAlign: 'center' }}>Healthy Life — URJC</h2>
 
       {isVerifying ? (
@@ -1182,6 +1190,8 @@ function App() {
           </p>
         </form>
       )}
+      </div>
+      </div>
     </div>
   );
 }
