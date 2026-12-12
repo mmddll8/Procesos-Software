@@ -163,6 +163,69 @@ const usersApi = (): Plugin => {
         }
       })
 
+            server.middlewares.use('/api/users/password', async (req, res, next) => {
+        if (req.method !== 'PATCH') {
+          next()
+          return
+        }
+
+        try {
+          const body = await readBody(req) as {
+            id_user?: unknown
+            currentPassword?: unknown
+            newPassword?: unknown
+          }
+
+          if (
+            !body ||
+            typeof body.id_user !== 'string' ||
+            !body.id_user.trim() ||
+            typeof body.currentPassword !== 'string' ||
+            !body.currentPassword ||
+            typeof body.newPassword !== 'string' ||
+            !body.newPassword
+          ) {
+            respond(res, 400, { error: 'Faltan datos obligatorios para cambiar la contraseña.' })
+            return
+          }
+
+          if (
+            body.newPassword.length < 8 ||
+            !/[A-Z]/.test(body.newPassword) ||
+            !/[a-z]/.test(body.newPassword) ||
+            !/\d/.test(body.newPassword)
+          ) {
+            respond(res, 400, { error: 'La nueva contraseña no cumple los requisitos de seguridad.' })
+            return
+          }
+
+          if (body.newPassword === body.currentPassword) {
+            respond(res, 400, { error: 'La nueva contraseña no puede ser igual a la actual.' })
+            return
+          }
+
+          const users = JSON.parse(await fs.readFile(usersFile, 'utf8')) as UserRecord[]
+          const user = users.find((item) => item.id_user === body.id_user)
+          if (!user) {
+            respond(res, 404, { error: 'No existe ninguna cuenta con ese identificador.' })
+            return
+          }
+
+          if (user.password !== body.currentPassword) {
+            respond(res, 401, { error: 'La contraseña actual no es correcta.' })
+            return
+          }
+
+          user.password = body.newPassword
+          await fs.writeFile(usersFile, `${JSON.stringify(users, null, 2)}\n`)
+          respond(res, 200, { success: true })
+        } catch (error) {
+          console.error('Error al actualizar la contraseña:', error)
+          respond(res, 500, { error: 'No se pudo actualizar la contraseña.' })
+        }
+      })
+
+
       server.middlewares.use('/api/users/profile', async (req, res, next) => {
         if (req.method !== 'GET') {
           next()
