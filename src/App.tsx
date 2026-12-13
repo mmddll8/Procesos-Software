@@ -8,6 +8,17 @@ import type { ProfileLookupResponse, VisibleProfile } from './profileVisibility'
 
 type Vista = 'inicio' | 'perfil' | 'perfilAjeno' | 'salud' | 'preferencias' | 'recuperar' | 'cambiarClave';
 
+// Título de cada página, que se muestra a la izquierda de la cabecera
+const TITULOS_PAGINA: Record<Vista, string> = {
+  inicio: 'Inicio',
+  perfil: 'Mi perfil',
+  perfilAjeno: 'Consultar otro perfil',
+  salud: 'Datos básicos de salud',
+  preferencias: 'Idioma y unidades',
+  recuperar: 'Recuperar Contraseña',
+  cambiarClave: 'Cambiar contraseña',
+};
+
 
 // Colores institucionales de la URJC
 const URJC = {
@@ -21,8 +32,9 @@ const URJC = {
 
 const tarjeta = {
   background: '#fff',
-  borderRadius: '14px',
-  boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+  borderRadius: '0',
+  border: '1px solid #dfe2e7',
+  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   overflow: 'hidden',
 } as const;
 
@@ -60,11 +72,9 @@ const DATOS_SALUD_EJEMPLO: Record<ClaveSalud, number> = {
 // HU-06 y HU-08: vista de Perfil con soporte para edición y guardado
 function PerfilView({
   session,
-  onVolver,
   onCuentaEliminada,
 }: {
   session: UserSession;
-  onVolver: () => void;
   onCuentaEliminada: () => void;
 }) {
   const { updateProfile } = useAuth();
@@ -100,13 +110,6 @@ function PerfilView({
     setProfileVisibility(session.profileVisibility || 'public');
   }, [session]);
 
-  const iniciales = (nombre || session.nombre)
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join('');
-
   // SCRUM-48: Manejo del envío del formulario con gestión de errores
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,82 +140,28 @@ function PerfilView({
 
   return (
     <section style={tarjeta}>
-      {/* Cabecera en rojo institucional */}
-      <div
-        style={{
-          background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
-          color: '#fff',
-          padding: '28px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '18px',
-        }}
-      >
-        <div
-          style={{
-            width: '68px',
-            height: '68px',
-            borderRadius: '50%',
-            background: '#fff',
-            color: URJC.rojo,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '24px',
-            fontWeight: 'bold',
-            flexShrink: 0,
-          }}
-        >
-          {iniciales || 'U'}
-        </div>
-        <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>{t('Mi perfil')}</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '24px', color: '#fff' }}>{session.nombre}</h2>
-        </div>
-      </div>
 
       {/* Datos personales: vista de lectura y formulario solo al pulsar Editar */}
       {!editandoPerfil && (
-        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '640px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
-          <h3 style={{ margin: 0, color: URJC.texto }}>{t('📋 Mis datos')}</h3>
+        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1000px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
+          <h3 style={{ margin: 0, color: URJC.texto }}>{t('Mis datos')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
             {[
-              { etiqueta: 'Nombre completo', valor: session.nombre, icono: '👤' },
-              { etiqueta: 'Email', valor: session.email, icono: '✉️' },
-              { etiqueta: 'Alergias o intolerancias', valor: session.hasAllergies ? session.allergies || t('Sí, sin detallar') : t('No'), icono: '🥜' },
-              { etiqueta: 'Preferencias dietéticas', valor: session.hasDietaryPreferences ? session.dietaryPreferences || t('Sí, sin detallar') : t('No'), icono: '🥗' },
+              { etiqueta: 'Nombre completo', valor: session.nombre },
+              { etiqueta: 'Email', valor: session.email },
+              { etiqueta: 'Alergias o intolerancias', valor: session.hasAllergies ? session.allergies || t('Sí, sin detallar') : t('No') },
+              { etiqueta: 'Preferencias dietéticas', valor: session.hasDietaryPreferences ? session.dietaryPreferences || t('Sí, sin detallar') : t('No') },
             ].map((dato) => (
-              <div key={dato.etiqueta} style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '14px 16px' }}>
+              <div key={dato.etiqueta} style={{ background: '#fafbfc', border: '1px solid #dfe2e7', borderRadius: '0', padding: '14px 16px' }}>
                 <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: URJC.textoSuave, fontWeight: 'bold', marginBottom: '6px' }}>
-                  {dato.icono} {t(dato.etiqueta)}
+                  {t(dato.etiqueta)}
                 </div>
                 <div style={{ fontSize: '16px', color: URJC.texto, wordBreak: 'break-word' }}>{dato.valor}</div>
               </div>
             ))}
           </div>
-          <h3 style={{ margin: '8px 0 0', color: URJC.texto }}>{t('🌟 Mi actividad')}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-            {[
-              { titulo: '🏃 Mis rutinas', items: ACTIVIDADES_EJEMPLO.rutinas },
-              { titulo: '📅 Mis eventos', items: ACTIVIDADES_EJEMPLO.eventos },
-              { titulo: '👥 Mis comunidades', items: ACTIVIDADES_EJEMPLO.comunidades },
-            ].map((grupo) => (
-              <div key={grupo.titulo} style={{ border: '1px solid #eee', borderRadius: '12px', padding: '14px 16px' }}>
-                <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>{t(grupo.titulo)}</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {grupo.items.map((nombre) => (
-                    <span
-                      key={nombre}
-                      style={{ background: URJC.rojoSuave, color: URJC.rojoOscuro, borderRadius: '999px', padding: '6px 12px', fontSize: '14px' }}
-                    >
-                      {nombre}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginTop: '12px' }}>
+          {/* Botones bajo los datos: editar (bajo alergias) y, HU-16 / SCRUM-94, eliminar la cuenta (bajo preferencias) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
             <button
               type="button"
               onClick={() => setEditandoPerfil(true)}
@@ -222,28 +171,32 @@ function PerfilView({
             </button>
             <button
               type="button"
-              onClick={onVolver}
-              style={{ padding: '12px 20px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: '#fff', color: URJC.rojo, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
+              onClick={() => setConfirmandoBorrado(true)}
+              style={{ padding: '12px 20px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: URJC.rojoSuave, color: URJC.rojoOscuro, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
             >
-              {t('Volver al inicio')}
+              {t('Eliminar cuenta')}
             </button>
           </div>
-
-          {/* HU-16 / SCRUM-94: zona de eliminación de la cuenta */}
-          <div style={{ marginTop: '12px', paddingTop: '20px', borderTop: '1px solid #eee', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <h3 style={{ margin: 0, color: URJC.rojo }}>{t('⚠️ Eliminar cuenta')}</h3>
-            <p style={{ margin: 0, fontSize: '14px', color: URJC.textoSuave }}>
-              {t('Borra tu cuenta y todos tus datos personales de Healthy Life. Esta acción no se puede deshacer.')}
-            </p>
-            <div>
-              <button
-                type="button"
-                onClick={() => setConfirmandoBorrado(true)}
-                style={{ padding: '10px 18px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: URJC.rojoSuave, color: URJC.rojoOscuro, cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}
-              >
-                {t('Eliminar cuenta')}
-              </button>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+            {[
+              { titulo: 'Mis rutinas', items: ACTIVIDADES_EJEMPLO.rutinas },
+              { titulo: 'Mis eventos', items: ACTIVIDADES_EJEMPLO.eventos },
+              { titulo: 'Mis comunidades', items: ACTIVIDADES_EJEMPLO.comunidades },
+            ].map((grupo) => (
+              <div key={grupo.titulo} style={{ border: '1px solid #eee', borderRadius: '12px', padding: '14px 16px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>{t(grupo.titulo)}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
+                  {grupo.items.map((nombre) => (
+                    <span
+                      key={nombre}
+                      style={{ background: '#fff', color: URJC.rojoOscuro, border: `1px solid ${URJC.rojo}`, borderRadius: '0', padding: '6px 12px', fontSize: '14px' }}
+                    >
+                      {nombre}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -258,7 +211,7 @@ function PerfilView({
       )}
 
       {editandoPerfil && (
-      <form onSubmit={handleSave} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '640px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
+      <form onSubmit={handleSave} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1000px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
         <h3 style={{ margin: 0, color: URJC.texto }}>{t('Editar Datos Personales')}</h3>
 
         {/* Mensajes de feedback */}
@@ -388,22 +341,6 @@ function PerfilView({
           >
             {t('Cancelar')}
           </button>
-          <button
-            type="button"
-            onClick={onVolver}
-            style={{
-              padding: '12px 20px',
-              border: `2px solid ${URJC.rojo}`,
-              borderRadius: '8px',
-              background: '#fff',
-              color: URJC.rojo,
-              cursor: 'pointer',
-              fontWeight: 'bold',
-              fontSize: '15px',
-            }}
-          >
-            {t('Volver al inicio')}
-          </button>
         </div>
       </form>
       )}
@@ -425,7 +362,7 @@ function esRespuestaPerfil(valor: unknown): valor is ProfileLookupResponse {
     && esPerfilVisible(valor.profile);
 }
 
-function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: () => void }) {
+function OtroPerfilView({ language }: { language: Language }) {
   const t = (text: string) => translate(text, language);
   const [idUsuario, setIdUsuario] = useState('');
   const [perfil, setPerfil] = useState<ProfileLookupResponse | null>(null);
@@ -485,12 +422,6 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
         items: Array.isArray(values) ? values.map(formatValue).filter(Boolean) : [],
       })).filter(({ items }) => items.length > 0)
     : [];
-  const inicialesPerfil = profile?.nombre
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0].toUpperCase())
-    .join('');
   const allergyValue = profile?.hasAllergies === false
     ? t('No')
     : profile?.hasAllergies
@@ -503,45 +434,18 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
       : '';
   const personalDetails = profile
     ? [
-        { label: 'Alergias o intolerancias', icon: '🥜', value: allergyValue },
-        { label: 'Preferencias dietéticas', icon: '🥗', value: dietaryValue },
+        { label: 'Alergias o intolerancias', value: allergyValue },
+        { label: 'Preferencias dietéticas', value: dietaryValue },
       ].filter(({ value }) => value !== '')
     : [];
 
   return (
     <section style={tarjeta}>
-      <div style={{
-        background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
-        color: '#fff',
-        padding: '24px 28px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '16px',
-      }}>
-        <div style={{
-          width: '58px',
-          height: '58px',
-          borderRadius: '50%',
-          background: '#fff',
-          color: URJC.rojo,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '28px',
-          flexShrink: 0,
-        }}>🔎</div>
-        <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
-            Healthy Life
-          </div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '23px', color: '#fff' }}>{t('Consultar otro perfil')}</h2>
-        </div>
-      </div>
 
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        <form onSubmit={buscarPerfil} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'end' }}>
+        <form className="buscador-perfil" onSubmit={buscarPerfil} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'end' }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 220px', fontWeight: 'bold' }}>
-            {t('ID del usuario')}
+            <span className="titulo-buscador">{t('ID del usuario')}</span>
             <input
               value={idUsuario}
               onChange={(event) => setIdUsuario(event.target.value)}
@@ -549,8 +453,9 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
               style={{ padding: '11px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '15px', fontWeight: 'normal' }}
             />
           </label>
-          <button type="submit" disabled={cargando} style={{ padding: '12px 20px', border: 'none', borderRadius: '8px', background: URJC.rojo, color: '#fff', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}>
-            {cargando ? t('Buscando…') : `🔍 ${t('Buscar perfil')}`}
+          <button type="submit" className="boton-lupa" disabled={cargando} style={{ padding: '12px 20px', border: 'none', borderRadius: '8px', background: URJC.rojo, color: '#fff', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}>
+            <span aria-hidden="true">🔍</span>
+            <span className="solo-lector">{cargando ? t('Buscando…') : t('Buscar perfil')}</span>
           </button>
         </form>
 
@@ -559,29 +464,16 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
         {perfil && (
           <section aria-label={t('Perfil consultado')} style={{ border: '1px solid #eee', borderRadius: '14px', overflow: 'hidden' }}>
             <div style={{
-              background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
+              background: URJC.rojo,
               color: '#fff',
               padding: '22px 24px',
               display: 'flex',
               alignItems: 'center',
               gap: '16px',
             }}>
-              <div style={{
-                width: '62px',
-                height: '62px',
-                borderRadius: '50%',
-                background: '#fff',
-                color: URJC.rojo,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-                fontWeight: 'bold',
-                flexShrink: 0,
-              }}>{inicialesPerfil || 'U'}</div>
               <div>
                 <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
-                  {perfil.visibility === 'public' ? `🌐 ${t('Perfil público')}` : `🔒 ${t('Perfil privado')}`}
+                  {perfil.visibility === 'public' ? t('Perfil público') : t('Perfil privado')}
                 </div>
                 <h3 style={{ margin: '4px 0 0', color: '#fff', fontSize: '22px' }}>{profile?.nombre}</h3>
               </div>
@@ -589,20 +481,20 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
 
             {perfil.visibility === 'private' ? (
               <div style={{ padding: '22px 24px' }}>
-                <div style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '16px', color: URJC.textoSuave }}>
-                  🔒 {t('Este perfil es privado. Solo se muestra información básica.')}
+                <div style={{ background: '#fafbfc', border: '1px solid #dfe2e7', borderRadius: '0', padding: '16px', color: URJC.textoSuave }}>
+                  {t('Este perfil es privado. Solo se muestra información básica.')}
                 </div>
               </div>
             ) : (
               <div style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {personalDetails.length > 0 && (
                   <div>
-                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('📋 Datos personales')}</h4>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('Datos personales')}</h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
                       {personalDetails.map((detail) => (
-                        <div key={detail.label} style={{ background: URJC.grisSuave, borderRadius: '12px', padding: '14px' }}>
+                        <div key={detail.label} style={{ background: '#fafbfc', border: '1px solid #dfe2e7', borderRadius: '0', padding: '14px' }}>
                           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: URJC.textoSuave, fontWeight: 'bold', marginBottom: '6px' }}>
-                            {detail.icon} {t(detail.label)}
+                            {t(detail.label)}
                           </div>
                           <div style={{ color: URJC.texto, wordBreak: 'break-word' }}>{detail.value}</div>
                         </div>
@@ -613,10 +505,10 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
 
                 {healthEntries.length > 0 && (
                   <div>
-                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('💚 Datos de salud')}</h4>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('Datos de salud')}</h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
                       {healthEntries.map(([key, value]) => (
-                        <div key={key} style={{ background: URJC.rojoSuave, borderRadius: '12px', padding: '14px' }}>
+                        <div key={key} style={{ background: '#fff', border: '1px solid #dfe2e7', borderTop: `3px solid ${URJC.rojo}`, borderRadius: '0', padding: '14px' }}>
                           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: URJC.rojoOscuro, fontWeight: 'bold', marginBottom: '6px' }}>{t(key)}</div>
                           <div style={{ fontSize: '20px', fontWeight: 'bold', color: URJC.texto }}>{formatValue(value)}</div>
                         </div>
@@ -627,16 +519,16 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
 
                 {activities.length > 0 && (
                   <div>
-                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('🌟 Actividad')}</h4>
+                    <h4 style={{ margin: '0 0 10px', color: URJC.texto }}>{t('Actividad')}</h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
                       {activities.map(({ label, items }) => (
                         <div key={label} style={{ border: '1px solid #eee', borderRadius: '12px', padding: '14px' }}>
                           <div style={{ fontSize: '14px', fontWeight: 'bold', color: URJC.rojo, marginBottom: '10px' }}>
-                            {label === 'Rutinas' ? '🏃' : label === 'Eventos' ? '📅' : '👥'} {t(label)}
+                            {t(label)}
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                             {items.map((item, index) => (
-                              <span key={`${label}-${index}`} style={{ background: URJC.rojoSuave, color: URJC.rojoOscuro, borderRadius: '999px', padding: '6px 12px', fontSize: '14px' }}>
+                              <span key={`${label}-${index}`} style={{ background: '#fff', color: URJC.rojoOscuro, border: `1px solid ${URJC.rojo}`, borderRadius: '0', padding: '6px 12px', fontSize: '14px' }}>
                                 {item}
                               </span>
                             ))}
@@ -655,9 +547,6 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
           </section>
         )}
 
-        <button type="button" onClick={onVolver} style={{ padding: '10px 18px', border: `2px solid ${URJC.rojo}`, borderRadius: '8px', background: '#fff', color: URJC.rojo, cursor: 'pointer', fontWeight: 'bold', alignSelf: 'center' }}>
-          {t('Volver al inicio')}
-        </button>
       </div>
     </section>
   );
@@ -666,11 +555,9 @@ function OtroPerfilView({ language, onVolver }: { language: Language; onVolver: 
 // HU-10: datos básicos de salud
 // HU-10: datos básicos de salud, con las tarjetas y el botón Editar
 function SaludView({
-  onVolver,
   language,
   unitSystem,
 }: {
-  onVolver: () => void;
   language: Language;
   unitSystem: UnitSystem;
 }) {
@@ -691,50 +578,19 @@ function SaludView({
   };
 
   return (
-    <section style={tarjeta}>
-      <div
-        style={{
-          background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
-          color: '#fff',
-          padding: '28px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '18px',
-        }}
-      >
-        <div
-          style={{
-            width: '68px',
-            height: '68px',
-            borderRadius: '50%',
-            background: '#fff',
-            color: URJC.rojo,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '30px',
-            flexShrink: 0,
-          }}
-        >
-          ♥
-        </div>
-        <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>{t('Mi salud')}</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '24px', color:'#fff' }}>{t('Datos básicos de salud')}</h2>
-        </div>
-      </div>
+    <section style={{ ...tarjeta, display: 'flex', flexDirection: 'column' }}>
 
-      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
+      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div className="rejilla-salud" style={{ display: 'grid', flex: 1, width: '100%', gridTemplateColumns: 'repeat(3, 1fr)', gridAutoRows: 'minmax(140px, 1fr)', gap: '12px' }}>
           {CAMPOS_SALUD.map((campo) => (
-            <div key={campo.clave} style={{ background: URJC.rojoSuave, borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '30px', marginBottom: '6px' }}>{campo.icono}</div>
-              <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: URJC.rojoOscuro, fontWeight: 'bold', marginBottom: '8px' }}>
+            <div key={campo.clave} style={{ background: '#fff', border: '1px solid #dfe2e7', borderTop: `3px solid ${URJC.rojo}`, borderRadius: '0', padding: '16px', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+              <div aria-hidden="true" style={{ fontSize: '40px', marginBottom: '10px' }}>{campo.icono}</div>
+              <div style={{ fontSize: '15px', textTransform: 'uppercase', letterSpacing: '0.06em', color: URJC.rojoOscuro, fontWeight: 'bold', marginBottom: '12px' }}>
                 {t(campo.etiqueta)}
               </div>
-              <div style={{ fontSize: '26px', fontWeight: 'bold', color: URJC.texto }}>
+              <div style={{ fontSize: '40px', fontWeight: 'bold', color: URJC.texto }}>
                 {valorSalud(campo.clave)}
-                {unitSystem === 'metric' && campo.unidad && <span style={{ fontSize: '14px', color: URJC.textoSuave, marginLeft: '4px' }}>{campo.unidad}</span>}
+                {unitSystem === 'metric' && campo.unidad && <span style={{ fontSize: '18px', color: URJC.textoSuave, marginLeft: '4px' }}>{campo.unidad}</span>}
               </div>
             </div>
           ))}
@@ -742,23 +598,6 @@ function SaludView({
 
       </div>
 
-      <div style={{ padding: '0 24px 24px', display: 'flex', justifyContent: 'center' }}>
-        <button
-          type="button"
-          onClick={onVolver}
-          style={{
-            padding: '10px 18px',
-            border: `2px solid ${URJC.rojo}`,
-            borderRadius: '8px',
-            background: '#fff',
-            color: URJC.rojo,
-            cursor: 'pointer',
-            fontWeight: 'bold',
-          }}
-        >
-          {t('Volver al inicio')}
-        </button>
-      </div>
     </section>
   );
 }
@@ -796,8 +635,8 @@ function PreferenciasView({
   };
 
   return (
-    <section style={{ ...tarjeta, padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px', textAlign: 'left' }}>
-      <h2 style={{ margin: 0 }}>{t('Idioma y unidades')}</h2>
+    <section style={{ ...tarjeta, display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+      <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', maxWidth: '640px', margin: '0 auto', boxSizing: 'border-box' }}>
       {message && <p role="status" style={{ color: '#2e7d32', fontWeight: 'bold' }}>{message}</p>}
       {error && <p role="alert" style={{ color: URJC.rojo, fontWeight: 'bold' }}>{error}</p>}
       <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: 'bold' }}>
@@ -814,9 +653,10 @@ function PreferenciasView({
           <option value="imperial">{t('Imperiales (lb, ft/in, fl oz)')}</option>
         </select>
       </label>
-      <button type="button" onClick={handleSave} disabled={saving} style={{ padding: '12px 20px', fontWeight: 'bold', alignSelf: 'flex-start' }}>
+      <button type="button" onClick={handleSave} disabled={saving} style={{ padding: '12px 20px', fontWeight: 'bold', alignSelf: 'center' }}>
         {saving ? '…' : t('Guardar preferencias')}
       </button>
+      </div>
     </section>
   );
 }
@@ -991,7 +831,14 @@ function App() {
   // ==========================================
   if (!session && vista === 'recuperar') {
     return (
-      <div style={{ maxWidth: '400px', margin: '60px auto', padding: '20px', fontFamily: 'sans-serif', border: '1px solid #ccc', borderRadius: '8px' }}>
+      <div className="login-page">
+        <aside className="login-brand">
+          <p className="login-brand-name">Healthy Life</p>
+          <p className="login-brand-sub">URJC</p>
+          <p className="login-brand-text">{t('Tu salud, tus rutinas y tu comunidad universitaria en un solo lugar.')}</p>
+        </aside>
+        <div className="login-panel">
+        <div className="login-form">
         <h2 style={{ textAlign: 'center' }}>Healthy Life — URJC</h2>
         <RecuperarClaveView
           language={language}
@@ -1001,6 +848,8 @@ function App() {
             setVista('inicio');
           }} 
         />
+        </div>
+        </div>
       </div>
     );
   }
@@ -1008,7 +857,7 @@ function App() {
   // Con sesión iniciada
   if (session) {
     return (
-      <div style={{ minHeight: '100vh', background: '#f4f5f7', fontFamily: 'sans-serif' }}>
+      <div style={{ minHeight: '100vh', background: '#f4f5f7', fontFamily: 'sans-serif', display: 'flex', flexDirection: 'column' }}>
         <header
           style={{
             display: 'flex',
@@ -1019,8 +868,11 @@ function App() {
             color: '#fff',
           }}
         >
-          <strong style={{ fontSize: '18px' }}>Healthy Life — URJC</strong>
+          <h2 className="titulo-pagina">{t(TITULOS_PAGINA[vista])}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button type="button" className="boton-inicio" onClick={() => setVista('inicio')} style={{ padding: '7px 9px' }}>
+              {t('Inicio')}
+            </button>
             <div role="group" aria-label="Language">
               <button type="button" aria-pressed={language === 'es'} onClick={() => handleToggleLanguage('es')} style={{ padding: '7px 9px', opacity: language === 'es' ? 1 : 0.7 }}>ES</button>
               <button type="button" aria-pressed={language === 'en'} onClick={() => handleToggleLanguage('en')} style={{ padding: '7px 9px', opacity: language === 'en' ? 1 : 0.7 }}>EN</button>
@@ -1037,28 +889,29 @@ function App() {
           </div>
         </header>
 
-        <main style={{ maxWidth: '720px', margin: '40px auto', padding: '0 16px' }}>
+        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%', boxSizing: 'border-box' }}>
           {preferenceError && <p role="alert" style={{ color: URJC.rojo, marginBottom: '16px' }}>{preferenceError}</p>}
           {vista === 'perfil' && (
             <PerfilView
               session={session}
-              onVolver={() => setVista('inicio')}
               // SCRUM-96 (Jaime): tras borrar la cuenta, cerrar sesión y volver al login
               onCuentaEliminada={handleLogout}
             />
           )}
-          {vista === 'perfilAjeno' && <OtroPerfilView language={language} onVolver={() => setVista('inicio')} />}
-          {vista === 'salud' && <SaludView onVolver={() => setVista('inicio')} language={language} unitSystem={unitSystem} />}
+          {vista === 'perfilAjeno' && <OtroPerfilView language={language} />}
+          {vista === 'salud' && <SaludView language={language} unitSystem={unitSystem} />}
           {vista === 'preferencias' && <PreferenciasView session={session} onSave={handleSavePreferences} />}
-          {vista === 'cambiarClave' && <ChangePasswordView language={language} onVolver={() => setVista('inicio')} />}
+          {vista === 'cambiarClave' && <ChangePasswordView language={language} />}
 
           {vista === 'inicio' && (
-            <section style={{ ...tarjeta, padding: '28px' }}>
-              <h2 style={{ marginTop: 0, color: URJC.rojo }}>{t('¡Sesión iniciada!')}</h2>
+            <section style={{ ...tarjeta, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ flex: 1, padding: '28px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '10px' }}>
+              <h2 className="titulo-bienvenida" style={{ marginTop: 0, color: URJC.rojo }}>{t('¡Sesión iniciada!')}</h2>
               <p>{t('Hola,')} <strong>{session.nombre}</strong> ({session.email}).</p>
               <p style={{ fontSize: '14px', color: URJC.textoSuave }}>
                 {t('Selecciona')} <strong>"{t('Mi perfil')}"</strong> {t('en el menú desplegable superior para modificar tus datos personales, alergias y preferencias.')}
               </p>
+              </div>
             </section>
           )}
         </main>
@@ -1069,7 +922,6 @@ function App() {
   return (
     <div className="login-page">
       <aside className="login-brand">
-        <div className="login-brand-logo" aria-hidden="true">❤</div>
         <p className="login-brand-name">Healthy Life</p>
         <p className="login-brand-sub">URJC</p>
         <p className="login-brand-text">{t('Tu salud, tus rutinas y tu comunidad universitaria en un solo lugar.')}</p>

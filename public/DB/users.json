@@ -27,7 +27,9 @@
     "comunidades": [
       "Runners URJC",
       "Club de lectura saludable"
-    ]
+    ],
+    "language": "es",
+    "unitSystem": "metric"
   },
   {
     "id_user": "aa.6127",

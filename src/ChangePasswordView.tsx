@@ -4,7 +4,6 @@ import { translate } from './i18n';
 
 interface ChangePasswordViewProps {
   language: Language;
-  onVolver: () => void;
 }
 
 const URJC = {
@@ -37,7 +36,7 @@ export function validarNuevaContrasena(
   return null;
 }
 
-export default function ChangePasswordView({ language, onVolver }: ChangePasswordViewProps) {
+export default function ChangePasswordView({ language }: ChangePasswordViewProps) {
   const { changePassword } = useAuth();
   const t = (text: string) => translate(text, language);
 
@@ -78,43 +77,11 @@ export default function ChangePasswordView({ language, onVolver }: ChangePasswor
       style={{
         background: '#ffffff',
         borderRadius: '14px',
-        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+        border: '1px solid #dfe2e7',
         overflow: 'hidden',
       }}
     >
-      <div
-        style={{
-          background: `linear-gradient(135deg, ${URJC.rojo}, ${URJC.rojoOscuro})`,
-          color: '#ffffff',
-          padding: '24px 28px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-        }}
-      >
-        <div
-          style={{
-            width: '58px',
-            height: '58px',
-            borderRadius: '50%',
-            background: '#ffffff',
-            color: URJC.rojo,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '26px',
-            flexShrink: 0,
-          }}
-        >
-          🔑
-        </div>
-        <div>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
-            {t('Seguridad')}
-          </div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '23px', color: '#ffffff' }}>{t('Cambiar contraseña')}</h2>
-        </div>
-      </div>
 
       <form
         onSubmit={handleSubmit}
@@ -123,7 +90,7 @@ export default function ChangePasswordView({ language, onVolver }: ChangePasswor
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
-          maxWidth: '480px',
+          maxWidth: '640px',
           margin: '0 auto',
           textAlign: 'left',
         }}
@@ -227,24 +194,6 @@ export default function ChangePasswordView({ language, onVolver }: ChangePasswor
             }}
           >
             {loading ? t('Guardando…') : t('Actualizar contraseña')}
-          </button>
-
-          <button
-            type="button"
-            onClick={onVolver}
-            disabled={loading}
-            style={{
-              padding: '12px 20px',
-              border: `2px solid ${URJC.rojo}`,
-              borderRadius: '8px',
-              background: '#ffffff',
-              color: URJC.rojo,
-              fontWeight: 'bold',
-              fontSize: '15px',
-              cursor: 'pointer',
-            }}
-          >
-            {t('Volver al inicio')}
           </button>
         </div>
       </form>
