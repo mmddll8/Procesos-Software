@@ -122,7 +122,9 @@
     "comunidades": [
       "Runners URJC",
       "Club de lectura saludable"
-    ]
+    ],
+    "language": "es",
+    "unitSystem": "metric"
   },
   {
     "id_user": "victor.cadalso.9770",

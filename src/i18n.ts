@@ -1,6 +1,7 @@
 import type { Language } from './context/AuthContext';
 
 const english: Record<string, string> = {
+  'Tu salud, tus rutinas y tu comunidad universitaria en un solo lugar.': 'Your health, routines and university community in one place.',
   'Mi cuenta': 'My account',
   'Mi perfil': 'My profile',
   'Ver otro perfil': 'View another profile',
